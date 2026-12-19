@@ -22,7 +22,7 @@ for (let i = 0; i < src.length; i += B) {
   const s = src.slice(i, i + B);
   const coords = [...s.map(p => `${p.lon.toFixed(5)},${p.lat.toFixed(5)}`), ...dest.map(d => `${d[0]},${d[1]}`)].join(';');
   const url = `https://router.project-osrm.org/table/v1/driving/${coords}?sources=${s.map((_, j) => j).join(';')}&destinations=${dest.map((_, j) => s.length + j).join(';')}&annotations=duration,distance`;
-  let j; for (let t = 0; t < 6; t++) { try { const r = await fetch(url, { headers: { 'User-Agent': 'terra-i-gent (catalunya.uriocallaghan.com)' } }); j = await r.json(); if (j.code === 'Ok') break; } catch (e) {} await new Promise(r => setTimeout(r, 4000)); }
+  let j; for (let t = 0; t < 6; t++) { try { const r = await fetch(url, { headers: { 'User-Agent': 'terra-i-gent (stats.uriocallaghan.com)' } }); j = await r.json(); if (j.code === 'Ok') break; } catch (e) {} await new Promise(r => setTimeout(r, 4000)); }
   if (j?.code !== 'Ok') throw new Error('OSRM ' + i);
   s.forEach((p, a) => j.durations[a].forEach((d, b) => { if (d == null) return; const o = best.get(p.m.codi); if (!o || d < o.d) best.set(p.m.codi, { d, km: j.distances[a][b], h: dest[b][2] }); }));
   process.stdout.write('.'); await new Promise(r => setTimeout(r, 1100));

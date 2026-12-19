@@ -2,7 +2,7 @@
 
 **On vivim a Catalunya.** Mapes i gràfics interactius sobre el desequilibri territorial i el despoblament, amb els 947 municipis i les 42 comarques i Aran.
 
-🔗 https://catalunya.uriocallaghan.com
+🔗 https://stats.uriocallaghan.com
 
 Barcelona té tants habitants com els 843 municipis més petits de Catalunya junts, que ocupen el 90% del territori. La meitat de la població viu en municipis que ocupen l’1,6% del territori.
 

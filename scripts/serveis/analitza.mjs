@@ -2,7 +2,8 @@
 // Ús: SERVEIS=<carpeta de descàrregues> node scripts/serveis/analitza.mjs (vegeu descarrega.sh)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-const PROJ = new URL('../..', import.meta.url).pathname.replace(/\/$/, '');
+import { fileURLToPath } from 'node:url';
+const PROJ = fileURLToPath(new URL('../..', import.meta.url)).replace(/\/$/, '');
 const require = createRequire(PROJ + '/package.json');
 const d3 = require('d3-geo');
 const D = process.env.SERVEIS.replace(/\/?$/, '/');

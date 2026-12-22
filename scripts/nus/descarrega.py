@@ -8,6 +8,7 @@ Després: node scripts/nus/dades.mjs
 Amb --local, DIR ha de contenir els fitxers amb el nom que indica FILES (els originals, sense modificar).
 """
 import csv, io, os, re, sys, urllib.request, collections
+from decimal import Decimal, ROUND_HALF_UP
 
 RAW = os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'raw')
 UA = {'User-Agent': 'Mozilla/5.0 (terra-i-gent)'}
@@ -79,8 +80,8 @@ def annual(a, how='mean'):
         if not m or j >= len(r): continue
         v = r[j].strip()
         if v in ('', '_', '-'): continue
-        g[int(m.group(2))].append(float(v.replace(',', '.')))
-    return {y: (round(sum(v) / len(v), 3) if how == 'mean' else round(sum(v))) for y, v in g.items() if len(v) == n}
+        g[int(m.group(2))].append(Decimal(v.replace(',', '.')))
+    return {y: ((sum(v) / len(v)).quantize(Decimal('0.0001'), rounding=ROUND_HALF_UP) if how == 'mean' else round(sum(v))) for y, v in g.items() if len(v) == n}
 BDE = [('llars_milers', 'SI_1_5.36', 'mean'), ('tipus_hipoteca', 'SI_1_5.40', 'mean'), ('preu_renda_anys', 'SI_1_5.43', 'mean'),
        ('esforc_teoric', 'SI_1_5.44', 'mean'), ('rendibilitat_lloguer', 'SI_1_5.63', 'mean'), ('diposit_1_2_anys', 'SI_1_5.65', 'mean'),
        ('credit_habitatge_pib', 'SI_1_5.56', 'mean'), ('cost_construccio', 'SI_1_5.14', 'mean'),
@@ -122,9 +123,9 @@ save('tinenca', ['edat', 'tinenca', 'any', 'pct_persones'], rows)
 g = collections.defaultdict(lambda: collections.defaultdict(list))
 for r in csv.DictReader(io.StringIO(src('bis_spp.csv').decode('utf-8-sig'))):
     if r['REF_AREA'] == 'ES' and r['UNIT_MEASURE'] == '628' and r['OBS_VALUE']:
-        g[r['VALUE']][int(r['TIME_PERIOD'][:4])].append(float(r['OBS_VALUE']))
-ys = sorted(y for y in g['R'] if len(g['R'][y]) == 4)
-save('bis', ['any', 'nominal_2010_100', 'real_2010_100'], [[y, round(sum(g['N'][y]) / 4, 2), round(sum(g['R'][y]) / 4, 2)] for y in ys])
+        g[r['VALUE']][int(r['TIME_PERIOD'][:4])].append(Decimal(r['OBS_VALUE']))
+ys = sorted(y for y in g['R'] if len(g['R'][y]) == len(g['N'][y]) == 4)
+save('bis', ['any', 'nominal_2010_100', 'real_2010_100'], [[y, sum(g['N'][y]) / 4, sum(g['R'][y]) / 4] for y in ys])
 
 # --- Eurostat ilc_lvho07c: població en llars amb despeses d'habitatge superiors al 40% de la renda disponible, per tinença.
 rows = []
@@ -141,6 +142,8 @@ if LOCAL:
                 if v not in (':', ''): rows.append([G[r[3]], L[r[2]], y, float(v)])
 else:
     for t in TEN:
-        for r in csv.DictReader(io.StringIO(get(ESTAT.format(t=t)).decode('utf-8'))):
+        # Eurostat fa servir OWN_L per a la categoria interna OWN_ML.
+        code = 'OWN_L' if t == 'OWN_ML' else t
+        for r in csv.DictReader(io.StringIO(get(ESTAT.format(t=code)).decode('utf-8-sig'))):
             if r['OBS_VALUE']: rows.append([r['geo'], t, int(r['TIME_PERIOD']), float(r['OBS_VALUE'])])
 save('sobrecarrega', ['geo', 'tinenca', 'any', 'pct'], sorted(rows))

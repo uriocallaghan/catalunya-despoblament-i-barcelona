@@ -17,12 +17,23 @@ $('#upd').textContent=`L’últim any complet que comparteixen les sèries és e
 /* ---------- el teu ingrés ---------- */
 let NET=2000, SAV=50000, RET=.05;
 const RR=()=>(1+RET)/(1+INF)-1;   // rendiment real dels estalvis
-const parseAmt=s=>{ const v=parseFloat(String(s).replace(/\./g,'').replace(',','.')); return isFinite(v)&&v>0?v:0; };
 const redraw=[];
-$('#net').addEventListener('input',()=>{ const v=parseAmt($('#net').value); if(v>=300&&v<=50000){ NET=v; redraw.forEach(f=>f()); } });
-$('#net').addEventListener('change',()=>{ $('#net').value=fmt(NET); });
-$('#sav').addEventListener('input',()=>{ const t=$('#sav').value.trim(), v=t==='0'?0:parseAmt(t); if(t==='0'||(v>0&&v<=1e8)){ SAV=v; redraw.forEach(f=>f()); } });
-$('#sav').addEventListener('change',()=>{ $('#sav').value=fmt(SAV); });
+function bindAmount(selector, min, max, initial, update){
+  const field=$(selector);
+  let current=initial;
+  field.addEventListener('input',()=>{
+    const raw=field.value.trim();
+    if(!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/.test(raw)) return;
+    const value=Number(raw.replace(/\./g,'').replace(',','.'));
+    if(value<min || value>max) return;
+    current=value;
+    update(value);
+    redraw.forEach(f=>f());
+  });
+  field.addEventListener('change',()=>{ field.value=fmt(current,Number.isInteger(current)?0:2); });
+}
+bindAmount('#net',300,50000,NET,value=>{ NET=value; });
+bindAmount('#sav',0,1e8,SAV,value=>{ SAV=value; });
 $('#ret').addEventListener('input',e=>{ RET=+e.target.value/100; $('#retV').textContent=fmt(RET*100,1).replace(',0','')+'%'; $('[data-sg="mine"]').textContent=`el meu ${$('#retV').textContent}`; redraw.forEach(f=>f()); });
 
 /* =========== 1. EL TEU SOU EN ALTRES UNITATS =========== */
@@ -114,7 +125,7 @@ function race(){
   let sv=SAV; const pts=[[YL,sv,.3*price(YL)*m2]];
   let hit=sv>=pts[0][2]?{t:YL,v:pts[0][2]}:null;
   for(let i=1;i<=mo;i++){ const t=i/12; sv=sv*Math.pow(1+r,1/12)+sRate*NET*Math.pow(1+SALG,Math.floor((i-1)/12));
-    const target=.3*price(YL)*m2*Math.pow(1+g,t); if(i%3===0) pts.push([YL+t,sv,target]); if(hit==null&&sv>=target) hit={t:YL+t,v:target}; }
+    const target=.3*price(YL)*m2*Math.pow(1+g,t); pts.push([YL+t,sv,target]); if(hit==null&&sv>=target) hit={t:YL+t,v:target}; }
   return {pts,hit};
 }
 function drawRace(shown){
@@ -130,7 +141,7 @@ function drawRace(shown){
   const e=pts[pts.length-1];
   const L=endLabels(svg,[{y:y(e[1]),c:RED,n:'estalvi',v:k1(e[1])},{y:y(e[2]),c:INK,n:'objectiu',v:k1(e[2])}],W-rp+8,15,true);
   if(hit){ svg.append('circle').attr('cx',x(hit.t)).attr('cy',y(hit.v)).attr('r',6).attr('fill',RED).attr('stroke','#fff').attr('stroke-width',2);
-    svg.append('text').attr('class','lab').attr('x',x(hit.t)).attr('y',y(hit.v)-12).attr('text-anchor',hit.t===YL?'start':'middle').text(Math.floor(hit.t)); }
+    svg.append('text').attr('class','lab').attr('x',x(hit.t)).attr('y',y(hit.v)-12).attr('text-anchor',x(hit.t)<18?'start':'middle').text(Math.floor(hit.t)); }
   if(!shown.race){ [pT,pS].forEach(p=>p.attr('opacity',0)); L.forEach(l=>l.attr('opacity',0)); svg.node()._rv=()=>{ pT.attr('opacity',1); pS.attr('opacity',1); drawOn(pT,1500); drawOn(pS,1500,200); L.forEach(l=>l.transition().delay(RM?0:1600).attr('opacity',1)); }; }
   const d1=svg.append('circle').attr('r',4).attr('fill',RED).style('display','none'), d2=svg.append('circle').attr('r',4).attr('fill',INK).style('display','none');
   const yrs=hit?hit.t-YL:null;
@@ -139,7 +150,8 @@ function drawRace(shown){
     ? `Amb aquestes condicions, cobreixes l’entrada i les despeses <b>${months===0?'des del primer dia':months===1?'al cap d’un mes':'al cap de '+months+' mesos'}</b>. L’import necessari és de ${eur(hit.v)}.`
     : `Al cap de ${RACE_Y} anys et faltarien <b>${eur(e[2]-e[1])}</b> per cobrir l’entrada i les despeses.`;
   crosshair(svg,x,t,H-b,xv=>{ const p=nearest(pts,xv); d1.style('display',null).attr('cx',x(p[0])).attr('cy',y(p[1])); d2.style('display',null).attr('cx',x(p[0])).attr('cy',y(p[2]));
-    $('#rRace').innerHTML=`<b>${Math.floor(p[0])}</b>: tens ${eur(p[1])}; l’entrada i les despeses sumen ${eur(p[2])}. <span class="m">${p[1]>=p[2]?'Ja hi ets.':`Et falten ${eur(p[2]-p[1])}.`}</span>`; return p[0]; },
+    const month=Math.round((p[0]-YL)*12);
+    $('#rRace').innerHTML=`<b>${month===0?'Inici de la simulació':'Mes '+month+' · '+Math.floor(p[0])}</b>: tens ${eur(p[1])}; l’entrada i les despeses sumen ${eur(p[2])}. <span class="m">${p[1]>=p[2]?'Ja hi ets.':`Et falten ${eur(p[2]-p[1])}.`}</span>`; return p[0]; },
     ()=>{ d1.style('display','none'); d2.style('display','none'); $('#rRace').innerHTML=R0; });
   $('#rRace').innerHTML=R0;
   $('#raceTitle').textContent=yrs===0 ? 'Ja tens prou estalvis per a l’entrada i les despeses' : hit ? `Podries reunir els diners per a un pis de ${m2} m² el ${Math.floor(hit.t)}` : `En ${RACE_Y} anys encara et faltarien diners per a l’entrada`;
@@ -189,8 +201,10 @@ let keep=.6, rateH=40;
 const PRICES=[{p:4,n:'App de consum',s:'4 € al mes'},{p:15,n:'Eina per a professionals',s:'15 € al mes'},{p:49,n:'Eina de nínxol per a empreses',s:'49 € al mes'},{p:250,n:'Servei a preu tancat',s:'250 € al mes'},{p:1500,n:'Servei mensual de disseny',s:'1.500 € al mes'}];
 function drawDots(shown){
   const svg=d3.select('#dots'); const W=pw(svg,697); const target=NET;
-  const rows=PRICES.map(o=>({...o,n0:Math.ceil(target/keep/o.p)}));
-  const per=rows[0].n0>600?10:1, s=W<500?7:8, cols=Math.floor((W)/(s+2)), lh=40;
+  // En cèntims, una divisió exacta no s’arrodoneix cap al client següent.
+  const targetCents=Math.round(target*100);
+  const rows=PRICES.map(o=>({...o,n0:Math.ceil(targetCents/Math.round(keep*100*o.p))}));
+  const per=rows[0].n0>6000?100:rows[0].n0>600?10:1, s=W<500?7:8, cols=Math.floor((W)/(s+2)), lh=40;
   let yy=0; const layout=rows.map(r=>{ const dots=Math.ceil(r.n0/per), h=Math.ceil(dots/cols)*(s+2); const o={...r,dots,y:yy+lh}; yy+=lh+h+18; return o; });
   const H=yy; svg.attr('viewBox',`0 0 ${W} ${H}`).attr('width',W).attr('height',H); svg.selectAll('*').remove();
   layout.forEach((r,j)=>{ svg.append('text').attr('x',0).attr('y',r.y-22).style('font-size','14px').style('font-weight',600).style('fill',INK).text(`${fmt(r.n0)} ${r.n0===1?'client':'clients'}`);
@@ -261,10 +275,10 @@ function drawLives(shown){
   svg.attr('viewBox',`0 0 ${W} ${H}`).attr('width',W).attr('height',H); svg.selectAll('*').remove();
   const base=NET*120, sims=STRATS.map(s=>simulate(s.k));
   const xmax=d3.max(sims,a=>a[a.length-1]);
-  const x=d3.scaleSymlog().constant(base/4).domain([0,xmax*1.05]).range([6,W-6]);
-  const ticks=[0,base/2,base,base*2,base*4,base*8].filter(v=>W>=500||v!==base/2).filter(v=>v<=xmax*1.05);
+  const x=d3.scaleSymlog().constant(base/4).domain([0,xmax*1.05]).range([6,W-30]);
+  const ticks=[0,base/2,base,base*2,base*4,base*8].filter(v=>W>=500||![base/2,base*2,base*8].includes(v)).filter(v=>v<=xmax*1.05);
   ticks.forEach(v=>{ svg.append('line').attr('x1',x(v)).attr('x2',x(v)).attr('y1',t).attr('y2',H-22).attr('stroke',v===base?MUTED:LINE).attr('stroke-dasharray',v===base?'3 3':null);
-    svg.append('text').attr('class','ax').attr('x',x(v)).attr('y',H-6).attr('text-anchor',v===0?'start':'middle').text(v===0?'0 €':v===base?(W<500?'referència':eur(v)):eur(v)); });
+    svg.append('text').attr('class','ax').attr('x',x(v)).attr('y',H-6).attr('text-anchor',v===0?'start':'middle').text(eur(v)); });
   const stats=[];
   STRATS.forEach((s,j)=>{ const a=sims[j], y0=t+j*bandH, cy=y0+bandH/2+18;
     const med=d3.median(a), below=a.filter(v=>v<base).length/a.length;
@@ -272,7 +286,7 @@ function drawLives(shown){
     svg.append('text').attr('x',0).attr('y',y0+14).style('font-size','13px').style('font-weight',600).style('fill',s.k===share?RED:INK).text(s.n);
     svg.append('text').attr('class','ax').attr('x',0).attr('y',y0+29).text(`Mediana de deu anys · ${eur(med)}`);
     // Eixam: cada punt és una vida; s'apilen verticalment dins la franja
-    const bins=new Map(), bw=4; const pts=a.map(v=>{ const bx=Math.round(x(v)/bw); const n=bins.get(bx)||0; bins.set(bx,n+1); return {v,px:bx*bw,n}; });
+    const bins=new Map(), bw=4; const pts=a.map(v=>{ const bx=Math.round(x(v)/bw); const n=bins.get(bx)||0; bins.set(bx,n+1); return {v,px:x(v),n}; });
     const maxN=d3.max([...bins.values()]), sp=Math.min(4.2,(bandH-34)/maxN);
     const c=svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx',d=>d.px).attr('cy',d=>cy+((d.n%2?1:-1)*Math.ceil(d.n/2))*sp).attr('r',1.9)
       .attr('fill',d=>d.v<base?MUTED:s.k===share?RED:R[3]).attr('opacity',shown.lives?1:0);

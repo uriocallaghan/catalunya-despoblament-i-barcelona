@@ -81,7 +81,7 @@ function paintCoins(){
     .attr('opacity',i=>i<full||(i===full&&frac>.5)?1:.55);
   const [y,m]=kParse(coinK), [by,bm]=kParse(base);
   $('#coinYr').textContent=y;
-  const sav=base<'2002M01'?`${fmt(100*PTA)} pessetes (100 €)`:'100 €', g=base<'2002M01'?'guardades':'guardats';
+  const sav=base<'2002M01'?`${fmt(100*PTA,1)} pessetes (100 €)`:'100 €', g=base<'2002M01'?'guardades':'guardats';
   $('#rCoins').innerHTML = coinK===base ? `<b>${cap(kLabel(base))}</b>: guardes ${sav}. <span class="m">Mou el control o prem ▶.</span>` :
     `<b>${cap(kLabel(coinK))}</b>: ${sav} ${g} des del ${MESOS[bm-1]} de ${by} compren el que llavors compraven <b>${fmt(v,1)} €</b>. Els preus s’han multiplicat per ${fmt(100/v,2)}.`;
   $('#coinT').value=kDiff(base,coinK);
@@ -98,7 +98,7 @@ function playCoins(){
 $('#coinPlay').addEventListener('click',playCoins);
 $('#coinT').addEventListener('input',e=>{ if(coinTimer) playCoins(); coinK=kAdd(base,+e.target.value); paintCoins(); });
 $$('[data-base]').forEach(b=>b.addEventListener('click',()=>{ if(coinTimer) playCoins(); setBase(b.dataset.base); playCoins(); }));
-$('#coinNote').textContent=`IPC de Catalunya (INE) des del 1978; abans, IPC d’Espanya. Últim mes: ${kLabel(LAST)}. Cada moneda és 1 € del mes de partida.`;
+$('#coinNote').textContent=`IPC de Catalunya (INE) des del 1978 i d’Espanya abans. Fins al 2001 reconstruïm els índexs amb taxes interanuals arrodonides, de manera que els imports són aproximats. Últim mes: ${kLabel(LAST)}. Cada moneda és 1 € del mes de partida.`;
 
 /* =========== 2. PREUS DELS EUA, 1800–2025 =========== */
 const US=D.usCpi, USL=US[US.length-1], usAt=y=>US.find(d=>d[0]===y)[1];
@@ -112,7 +112,7 @@ function drawUs(){
   yGrid(svg,y,0,W,usScale==='log'?[25,50,100,250,500,1000]:[0,250,500,750,1000],v=>fmt(v));
   xAxis(svg,x,H-b,W<500?[1800,1850,1900,1950,2000]:[1800,1825,1850,1875,1900,1925,1950,1975,2000,2025]);
   svg.append('rect').attr('x',x(1971)).attr('y',t).attr('width',W-x(1971)).attr('height',H-b-t).attr('fill',R[0]).attr('opacity',.8).lower();
-  ann(svg,x,t,H-b,1862,W<500?'1862\nGuerra\nCivil':'1862–1879\nGuerra Civil: bitllets\nsense or');
+  ann(svg,x,t,H-b,1862,W<500?'1862\nGuerra\nCivil':'1862–1878\nBitllets sense\nconvertibilitat');
   ann(svg,x,t+(W<500?40:0),H-b,1913,'1913\nNeix la Fed');
   ann(svg,x,t+(W<500?80:44),H-b,1933,W<500?'1933':'1933\nFi de l’or\nper als\nciutadans');
   ann(svg,x,t,H-b,1971,'15-8-1971\nFi de l’or',true,'end');
@@ -141,11 +141,16 @@ function drawGold(){
   const ymax=d3.max(pts,p=>p[1]); const step=ymax>3000?1000:500; const y=d3.scaleLinear().domain([0,Math.ceil(ymax/step)*step]).range([H-b,t]);
   yGrid(svg,y,0,W,d3.range(0,y.domain()[1]+1,step),v=>fmt(v)+(gCur==='usd'?' $':' €'));
   xAxis(svg,x,H-b, gCur==='usd' ? (W<500?[1970,1990,2010]:[1960,1970,1980,1990,2000,2010,2020]) : (W<500?[2000,2010,2020]:[2000,2005,2010,2015,2020,2025]));
-  if(gCur==='usd'){ ann(svg,x,t,H-b,1971.62,'15-8-1971',true); ann(svg,x,t+30,H-b,1980.04,'1980\n675 $'); ann(svg,x,t+30,H-b,2011.7,'2011\n1.772 $'); }
+  if(gCur==='usd'){
+    ann(svg,x,t,H-b,1971.62,'15-8-1971',true);
+    for(const month of ['1980M01','2011M09']){
+      ann(svg,x,t+30,H-b,kT(month),`${month.slice(0,4)}\n${fmt(G.at(month))} $`);
+    }
+  }
   else { ann(svg,x,t,H-b,2008.7,'2008\nLehman'); ann(svg,x,t+30,H-b,2020.2,'2020\nCovid'); }
   const area=svg.append('path').attr('d',d3.area().x(p=>x(p[0])).y0(H-b).y1(p=>y(p[1]))(pts)).attr('fill',R[0]);
   const path=svg.append('path').attr('class','line').attr('d',d3.line().x(p=>x(p[0])).y(p=>y(p[1]))(pts)).attr('stroke',RED).attr('stroke-width',2.2);
-  if(gCur==='usd'){ const f=pts.find(p=>p[2]==='1971M08'); svg.append('text').attr('class','lab').attr('x',x(1960.3)).attr('y',y(35)-22).text('35 $: paritat oficial'); }
+  if(gCur==='usd'){ svg.append('text').attr('class','lab').attr('x',x(1960.3)).attr('y',y(35)-22).text('35 $: paritat oficial'); }
   const dot=svg.append('circle').attr('r',4).attr('fill',RED).style('display','none');
   if(!shown.gold){ path.attr('opacity',0); area.attr('opacity',0); svg.node()._rv=()=>{ path.attr('opacity',1); drawOn(path,2200); area.transition().delay(1400).duration(900).attr('opacity',1); }; }
   const u=gCur==='usd'?' $':' €';
@@ -196,7 +201,7 @@ function drawM3(){
   const clip=svg.append('clipPath').attr('id','m3c').append('rect').attr('x',0).attr('y',0).attr('height',H).attr('width',shown.m3?W:0);
   a1.attr('clip-path','url(#m3c)'); a2.attr('clip-path','url(#m3c)');
   svg.node()._rv=()=>clip.transition().duration(RM?0:2000).ease(d3.easeCubicInOut).attr('width',W);
-  const lx=x(2003); svg.append('text').attr('class','lab').attr('x',W-4).attr('y',y(M3L[2])-6).attr('text-anchor','end').style('fill',RED).text('efectiu');
+  svg.append('text').attr('class','lab').attr('x',W-4).attr('y',y(M3L[2])-6).attr('text-anchor','end').style('fill',RED).text('efectiu');
   svg.append('text').attr('class','lab').attr('x',x(2012)).attr('y',y(7000)).text(W<500?'dipòsits i altres':'dipòsits i altres instruments');
   const M30=`<span class="m">Toca el gràfic.</span> ${cap(kLabel(M3L[0].replace('-','M')))}: <b>${fmt(M3L[1]/1000,1)} bilions d’euros</b>, dels quals ${fmt(M3L[2]/1000,1)} en efectiu.`;
   const dot=svg.append('circle').attr('r',4).attr('fill',INK).style('display','none');
@@ -222,7 +227,7 @@ function drawCb(){
   if(!shown.cb){ pF.attr('opacity',0); pE.attr('opacity',0); svg.node()._rv=()=>{ pF.attr('opacity',1); pE.attr('opacity',1); drawOn(pF,2000); drawOn(pE,2000,250); }; }
   const dE=svg.append('circle').attr('r',4).attr('fill',RED).style('display','none'), dF=svg.append('circle').attr('r',4).attr('fill',INK).style('display','none');
   const CB0=`<span class="m">Toca el gràfic.</span> Màxims: Eurosistema, <b>${fmt(ebMax[1]/1000,1)} bilions d’euros</b> (${kLabel(ebMax[2].replace('-','M'))}); Reserva Federal, <b>${fmt(fbMax[1]/1000,1)} bilions de dòlars</b> (${kLabel(fbMax[2].replace('-','M'))}).`;
-  crosshair(svg,x,t,H-b,xv=>{ const e=nearest(EB,xv), f=FB[0][0]<=xv+.05?nearest(FB,xv):null; dE.style('display',null).attr('cx',x(e[0])).attr('cy',y(e[1]));
+  crosshair(svg,x,t,H-b,xv=>{ const e=nearest(EB,xv), f=FB.find(row=>row[2]===e[2]); dE.style('display',null).attr('cx',x(e[0])).attr('cy',y(e[1]));
     if(f) dF.style('display',null).attr('cx',x(f[0])).attr('cy',y(f[1])); else dF.style('display','none');
     $('#rCb').innerHTML=`<b>${cap(kLabel(e[2].replace('-','M')))}</b>: Eurosistema, ${fmt(e[1]/1000,2)} bilions d’euros${f?`; Reserva Federal, ${fmt(f[1]/1000,2)} bilions de dòlars`:''}.`; return e[0]; },
     ()=>{ dE.style('display','none'); dF.style('display','none'); $('#rCb').innerHTML=CB0; });
@@ -230,7 +235,8 @@ function drawCb(){
 }
 
 /* =========== 6. CANTILLON =========== */
-const YRS=d3.range(2000,2026);
+const lastSalaryYear=D.sal.at(-1)[0];
+const YRS=d3.range(2000,lastSalaryYear+1);
 const yAvg=(fn)=>y=>{ const v=d3.range(1,13).map(m=>fn(kMake(y,m))).filter(v=>v!=null); return v.length===12?d3.mean(v):null; };
 const m3Map=new Map(M3.map(d=>[d[0].replace('-','M'),d[1]]));
 const habQ=new Map(); D.hab.forEach(r=>{ const y=+r[0].slice(0,4); (habQ.get(y)||habQ.set(y,[]).get(y)).push(r[3]); });
@@ -248,7 +254,7 @@ $('#canLede').textContent=`Entre el 2000 i el ${cBy.sal.end[0]}, els preus de co
 let canSel=null;
 function drawCan(){
   const svg=d3.select('#can'); const [W,H]=sizeOf(svg,697,.62,320,460); const t=18,b=24,rp=W<500?114:130;
-  const x=d3.scaleLinear().domain([2000,2025]).range([0,W-rp]); const y=d3.scaleLog().base(2).domain([.8,16]).range([H-b,t]);
+  const x=d3.scaleLinear().domain([2000,lastSalaryYear]).range([0,W-rp]); const y=d3.scaleLog().base(2).domain([.8,16]).range([H-b,t]);
   yGrid(svg,y,0,W-rp,[1,2,4,8,16],v=>'×'+v);
   xAxis(svg,x,H-b,W<500?[2000,2010,2020]:[2000,2005,2010,2015,2020,2025]);
   const ln=d3.line().x(p=>x(p[0])).y(p=>y(p[1]));
@@ -267,7 +273,7 @@ function drawCan(){
 }
 
 /* =========== 7. SOU REAL =========== */
-const SAL=D.sal.map(r=>({y:r[0],n:r[1],r:r[1]*ipcYear(2025)/ipcYear(r[0])}));
+const SAL=D.sal.map(r=>({y:r[0],n:r[1],r:r[1]*ipcYear(lastSalaryYear)/ipcYear(r[0])}));
 const S0=SAL[0], SL=SAL[SAL.length-1], SMAX=SAL.reduce((a,b)=>b.r>a.r?b:a);
 let salMode='real';
 $('#salRealUnit').textContent='En euros de '+SL.y;
@@ -275,7 +281,7 @@ $('#salTitle').textContent=`Com ha canviat el poder de compra del sou mitjà a C
 $('#salLede').textContent=`El sou brut mitjà va passar de ${fmt(S0.n)} € anuals el ${S0.y} a ${fmt(SL.n)} € el ${SL.y}. Per comprar el mateix que amb el primer sou, el ${SL.y} haurien calgut ${fmt(S0.r)} €. El poder de compra del sou mitjà va arribar al màxim el ${SMAX.y}.`;
 function drawSal(){
   const svg=d3.select('#sal'); const [W,H]=sizeOf(svg,646,.6,280,400); const t=18,b=24;
-  const x=d3.scaleLinear().domain([2000,2025]).range([10,W-10]); const y=d3.scaleLinear().domain([0,36000]).range([H-b,t]);
+  const x=d3.scaleLinear().domain([2000,lastSalaryYear]).range([10,W-10]); const y=d3.scaleLinear().domain([0,36000]).range([H-b,t]);
   yGrid(svg,y,0,W,[0,10000,20000,30000],v=>v?fmt(v)+' €':'0');
   xAxis(svg,x,H-b,W<500?[2000,2010,2020]:[2000,2005,2010,2015,2020,2025]);
   const k=salMode==='real'?'r':'n';
@@ -375,9 +381,20 @@ function calc(){
   const k=ipc(LAST)/ipcYear(y), eur=pta?amt/PTA:amt, today=eur*k;
   $('#cOut').innerHTML=amt? `<span class="n">${fmt(today,today<100?2:0)} €</span><span class="t">${fmt(amt,amt%1?2:0)} ${pta?'pessetes':'euros'} del ${y}${pta?` (${fmt(eur,2)} €)`:''} equivalen a <b>${fmt(today,today<100?2:0)} €</b> ${deMes(kParse(LAST)[1])} de ${kParse(LAST)[0]}. Els preus s’han multiplicat per ${fmt(k,2)}.<br><span class="m">Si haguessis guardat l’import inicial sense interessos, hauries perdut un ${pct(1-1/k,1)} de poder de compra.</span></span>` : '<span class="t m">Escriu una quantitat.</span>';
 }
-$('#cNote').textContent=`Comparem la mitjana de l’IPC de l’any triat amb l’índex ${deMes(kParse(LAST)[1])} del ${kParse(LAST)[0]}. IPC de Catalunya des del 1978 i d’Espanya abans (INE). 1 € = 166,386 pessetes.`;
-$('#cY').addEventListener('input',()=>{ const y=+$('#cY').value, a=$('#cAmt'); if(y>=2002 && /pessetes/.test($('#cUnit').textContent)){ a.value=fmt(Math.round(parseAmt(a.value)/PTA)); } else if(y<2002 && /euros/.test($('#cUnit').textContent)){ a.value=fmt(Math.round(parseAmt(a.value)*PTA/100)*100); } calc(); });
-$('#cAmt').addEventListener('input',calc);
+$('#cNote').textContent=`Comparem la mitjana de l’IPC de l’any triat amb l’índex ${deMes(kParse(LAST)[1])} del ${kParse(LAST)[0]}. IPC de Catalunya des del 1978 i d’Espanya abans (INE). Fins al 2001 reconstruïm l’índex amb les taxes interanuals arrodonides. 1 € = 166,386 pessetes.`;
+// Conservem l’import de partida quan el selector travessa el canvi de moneda.
+let enteredAmount=parseAmt($('#cAmt').value), enteredInPesetas=+$('#cY').value<2002;
+$('#cY').addEventListener('input',()=>{
+  const pesetas=+$('#cY').value<2002;
+  const amount=pesetas===enteredInPesetas ? enteredAmount : enteredAmount*(pesetas?PTA:1/PTA);
+  $('#cAmt').value=amount?fmt(amount,amount>0 && amount<.01?6:amount%1?2:0):'';
+  calc();
+});
+$('#cAmt').addEventListener('input',()=>{
+  enteredAmount=parseAmt($('#cAmt').value);
+  enteredInPesetas=+$('#cY').value<2002;
+  calc();
+});
 $('#cAmt').addEventListener('change',()=>{ const v=parseAmt($('#cAmt').value); if(v) $('#cAmt').value=fmt(v,v%1?2:0); calc(); });
 
 /* ---------- tancament ---------- */

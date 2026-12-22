@@ -18,7 +18,14 @@ const proj=d3.geoMercator().scale(D.scale).translate(D.translate);
 const gp=d3.geoPath(proj);
 const OBJ=D.topo.objects.m;
 const feats=topojson.feature(D.topo,OBJ).features;
-const PD=new Array(MUN.length); feats.forEach(f=>{ PD[f.id]=gp(f); });
+// Alguns termes petits es redueixen a línies o punts a la base simplificada d’es-atlas.
+const collapsed=new Set(feats.filter(f=>gp.area(f)<1e-8).map(f=>f.id));
+const marker=(x,y)=>`M${x},${y-4}l4,4 -4,4 -4,-4Z`;
+const PD=new Array(MUN.length);
+feats.forEach(f=>{
+  const m=MUN[f.id];
+  PD[f.id]=collapsed.has(f.id)?marker(m.cx,m.cy):gp(f);
+});
 const OUTLINE=gp(topojson.mesh(D.topo,OBJ,(a,b)=>a===b));
 const MUNMESH=gp(topojson.mesh(D.topo,OBJ,(a,b)=>a!==b));
 const COMMESH=gp(topojson.mesh(D.topo,OBJ,(a,b)=>a!==b && MUN[a.id].c!==MUN[b.id].c));
@@ -34,7 +41,7 @@ function hoverable(svg, ps, onHover, onClear){
   let last=null;
   // El contorn ressaltat es dibuixa en una capa a sobre de tot, també dels límits comarcals.
   const over=()=>{ let o=svg.select(':scope > path.hlo'); if(o.empty()) o=svg.append('path').attr('class','hlo'); return o.raise(); };
-  const act=function(e,m){ if(last===this) return; if(last) d3.select(last).classed('hl',false); last=this; d3.select(this).classed('hl',true).raise();
+  const act=function(e,m){ if(last===this) return; if(last) d3.select(last).classed('hl',false); last=this; d3.select(this).classed('hl',true);
     if(this.tagName==='path') over().attr('d',this.getAttribute('d')); onHover && onHover(m); };
   const clear=()=>{ if(!last) return; d3.select(last).classed('hl',false); last=null; svg.select(':scope > path.hlo').remove(); onClear && onClear(); };
   ps.on('pointerenter',act).on('click',act);
@@ -48,6 +55,7 @@ function hoverable(svg, ps, onHover, onClear){
 function muniLayer(svg, fill, onHover, onClear){
   const g=svg.append('g');
   const ps=paint(g.selectAll('path').data(MUN).join('path').attr('class','mp').attr('d',m=>PD[m.i]),fill);
+  ps.filter(m=>collapsed.has(m.i)).raise();
   const h=hoverable(svg,ps,onHover,onClear);
   return {g, ps, clear:h.clear, select:(m)=>{ const el=ps.filter(d=>d===m).node(); if(el) h.act.call(el,null,m); }};
 }
@@ -135,7 +143,12 @@ const GEO=OBJ.geometries.map(g=> g.type==='Polygon' ? [g.arcs] : g.type==='Multi
 const own=KT.map(()=>[]); GEO.forEach((polys,i)=>polys.forEach(p=>p.forEach(r=>r.forEach(a=>own[a<0?~a:a].push(i)))));
 const arcPts=(a,rev)=>{ const k=KT[a], n=k.length/2; let s=''; for(let j=0;j<n;j++){ const q=rev?n-1-j:j; s+=(j?'L':'')+k[2*q].toFixed(1)+','+k[2*q+1].toFixed(1); } return s; };
 const ringD=r=>'M'+r.map((a,j)=>{ const s=a<0?arcPts(~a,true):arcPts(a,false); return j? s.slice(s.indexOf('L')+1) : s; }).join('L')+'Z';
-const geoD=i=>GEO[i].map(p=>p.map(ringD).join('')).join('');
+function geoD(i){
+  if(!collapsed.has(i)) return GEO[i].map(p=>p.map(ringD).join('')).join('');
+  // Els arcs conserven la posició durant la deformació, fins i tot si no hi ha centroide.
+  const a=GEO[i][0][0][0], points=KT[a<0?~a:a];
+  return marker(points[0],points[1]);
+}
 const arcsD=list=>list.map(a=>'M'+arcPts(a,false)).join('');
 const COMARC=own.map((o,a)=>o.length===2&&MUN[o[0]].c!==MUN[o[1]].c?a:-1).filter(a=>a>=0), OUTARC=own.map((o,a)=>o.length===1?a:-1).filter(a=>a>=0);
 // Any continu: entre dos anys amb dades, formes, població i centres s'interpolen linealment.
@@ -146,11 +159,14 @@ const st={mode:'map', t:Y1, blend:0, timer:null, shown:false, play:null};
 $('#dorYear').min=Y0; $('#dorYear').max=Y1; $('#dorYear').value=Y1;
 $('#dorTicks').innerHTML=YR.map(y=>`<i data-y="${y}" style="left:${((y-Y0)/(Y1-Y0)*100).toFixed(2)}%" title="${y}"></i>`).join('');
 const bPs=bSvg.append('g').selectAll('path').data(MUN).join('path').attr('class','mp').attr('fill-rule','evenodd').attr('fill',LAND);
+bPs.filter(m=>collapsed.has(m.i)).raise();
 const bMu=bSvg.append('path').attr('class','mesh-u'), bMesh=bSvg.append('path').attr('class','mesh'), bOut=bSvg.append('path').attr('class','outline');
 const BIGL=[...MUN].sort((a,b)=>b.p-a.p).slice(0,14);
 const blab=bSvg.append('g').selectAll('text').data(BIGL).join('text').attr('class','blab').attr('dy','.35em').attr('opacity',0).text(m=>labName(m));
 const popT=(m,t)=>{ const {k,f}=seg(t); return CA.pop[k][m.i]*(1-f)+CA.pop[k+1][m.i]*f; };
-const totT=t=>{ const {k,f}=seg(t); return d3.sum(CA.pop[k])*(1-f)+d3.sum(CA.pop[k+1])*f; };
+// En repartir habitants entre municipis i arrodonir, la suma pot diferir en una persona.
+const totals=YR.map((year,i)=>year<=1991?d3.sum(C,c=>popAt(c,year)):d3.sum(CA.pop[i]));
+const totT=t=>{ const {k,f}=seg(t); return totals[k]*(1-f)+totals[k+1]*f; };
 const cenT=(m,t)=>{ const {k,f}=seg(t), a=CA.cen[k][m.i], b=CA.cen[k+1][m.i]; return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f]; };
 const densNow=m=> st.mode==='map' ? m.d : popT(m,st.t)/m.a;
 // Forma del cartograma a l'any t (a KY) i barreja amb el mapa real segons st.blend (a KT).
@@ -171,7 +187,7 @@ function labels(delay){
 }
 const READ0=()=>{ if(st.mode==='map') return '<span class="m">Toca un municipi o passa al cartograma.</span>';
   const t=Math.round(st.t), tot=totT(t), bcn=popT(BCN,t);
-  if(isData(t)) return `L’any <b>${t}</b> aquesta sèrie suma ${fmt(tot)} habitants. A Barcelona hi vivia el ${pct(bcn/tot,0)} del total. Aquesta és la proporció que la ciutat hauria d’ocupar al dibuix. <span class="m">Toca un municipi.</span>`;
+  if(isData(t)) return `L’any <b>${t}</b> Catalunya tenia ${fmt(tot)} habitants. A Barcelona hi vivia el ${pct(bcn/tot,0)} del total. Aquesta és la proporció que la ciutat hauria d’ocupar al dibuix. <span class="m">Toca un municipi.</span>`;
   const {k}=seg(t); return `<b>${t}</b>: aquesta sèrie interpolada suma uns ${fmt(Math.round(tot/1e4)*1e4)} habitants. Barcelona, prop del ${pct(bcn/tot,0)}. <span class="m">Estimem la població i la forma del mapa a partir de les dades del ${YR[k]} i del ${YR[k+1]}.</span>`; };
 const bH=hoverable(bSvg,bPs,m=>{
   if(st.mode==='map'){ $('#rDor').innerHTML=muniHTML(m)+`<br><span class="m">Al mapa real ocupa el ${pct(m.a/TA)} de Catalunya; el ${pct(m.p/TP)} és la seva superfície objectiu al cartograma del 2025.</span>`; return; }
@@ -207,7 +223,7 @@ $('#dorYear').addEventListener('input',e=>{ if(st.play){ st.play=null; $('#dorPl
 shapeAt(st.t); yearUI(); $('#rDor').innerHTML=READ0();
 onView($('#mDor'),()=>{ st.shown=true; revealFill(bPs,m=>dcol(densNow(m))); });
 const errs=CA.err.map(e=>e*100);
-$('#cartNote').textContent=`Hi ha ${NY} anys de referència. Fins al 1991 es comptava la població present, segons la divisió municipal del 1991. Del 1998 al 2021 fem servir el padró i el 2025, el cens anual. Quan falten dades, repartim la població segons la superfície dels municipis relacionats. En alguns casos deduïm aquesta relació per proximitat i evolució demogràfica. Entre dos anys amb dades estimem els valors intermedis. El mètode de Gastner i Newman conserva els veïnatges i aproxima les àrees, amb un error ponderat per població que va del ${fmt(d3.min(errs),1)}% al ${fmt(d3.max(errs),1)}% segons l’any.`;
+$('#cartNote').textContent=`Hi ha ${NY} anys de referència. Els rombes de mida fixa assenyalen tres municipis sense àrea a la cartografia simplificada. Els incloem en el càlcul de l’error amb àrea zero. Fins al 1991 es comptava la població present, segons la divisió municipal del 1991. Del 1998 al 2021 fem servir el padró i el 2025, el cens anual. Quan falten dades, repartim la població segons la superfície dels municipis relacionats. En alguns casos deduïm aquesta relació per proximitat i evolució demogràfica. L’arrodoniment municipal pot fer que la suma difereixi en una persona del total oficial. Entre dos anys amb dades estimem els valors intermedis. El mètode de Gastner i Newman conserva els veïnatges i aproxima les àrees, amb un error ponderat per població que va del ${fmt(d3.min(errs),1)}% al ${fmt(d3.max(errs),1)}% segons l’any.`;
 }).catch(e=>console.error(e));
 
 /* =========== 5. PICS =========== */
@@ -574,9 +590,9 @@ const XS=d3.range(1,6.26,.05);
 function logit(k){ let a=0,b=0; for(let it=0;it<40;it++){ let g0=0,g1=0,h00=1e-6,h01=0,h11=1e-6;
     for(const m of MUN){ const x=Math.log10(Math.max(m.p,1)), p=1/(1+Math.exp(-(a+b*x))), y=has(k,m)?1:0, w=p*(1-p); g0+=y-p; g1+=(y-p)*x; h00+=w; h01+=w*x; h11+=w*x*x; }
     const det=h00*h11-h01*h01; a+=( h11*g0-h01*g1)/det; b+=(-h01*g0+h00*g1)/det; } return {a,b}; }
-const FIT={}; const curve=k=>{ const f=FIT[k]=logit(k); return XS.map(x=>1/(1+Math.exp(-(f.a+f.b*x)))); };
-const CUR=Object.fromEntries(SVS.map(([k])=>[k,curve(k)]));
-const at=(k,x)=>{ const i=Math.max(0,Math.min(XS.length-1,Math.round((x-1)/.05))); let v=CUR[k][i]; for(let j=i;v==null&&j>=0;j--) v=CUR[k][j]; return v==null?0:v; };
+const FIT=Object.fromEntries(SVS.map(([k])=>[k,logit(k)]));
+const at=(k,x)=>1/(1+Math.exp(-(FIT[k].a+FIT[k].b*x)));
+const CUR=Object.fromEntries(SVS.map(([k])=>[k,XS.map(x=>at(k,x))]));
 // Població a partir de la qual la meitat dels municipis tenen el servei.
 const half=k=>Math.pow(10,-FIT[k].a/FIT[k].b);
 const u1000=MUN.filter(m=>m.p<1000);
@@ -611,16 +627,20 @@ function drawLad(){
 let svShown=false;
 function updLad(){
   const svg=d3.select('#svLad'), S=svg.node()._s; if(!S) return; const {x,y}=S;
-  const mk=svg.select('#svMark'); mk.select('line').attr('x1',x(svX)).attr('x2',x(svX)); mk.selectAll('circle').attr('cx',x(svX)).attr('cy',d=>y(at(d[0],svX)));
-  const N=Math.round(Math.pow(10,svX)); $('#svNout').textContent=fmt(svM?svM.p:(N<1000?Math.round(N/10)*10:N<10000?Math.round(N/100)*100:Math.round(N/1000)*1000));
-  const smaller=MUN.filter(m=>m.p<(svM?svM.p:N));
+  const N=svM?svM.p:Math.round(Math.pow(10,svX));
+  const logN=Math.log10(N);
+  const mk=svg.select('#svMark');
+  mk.select('line').attr('x1',x(logN)).attr('x2',x(logN));
+  mk.selectAll('circle').attr('cx',x(logN)).attr('cy',d=>y(at(d[0],logN)));
+  $('#svNout').textContent=fmt(N);
+  const smaller=MUN.filter(m=>m.p<N);
   let html;
   if(svM){ const m=svM;
     html=`<div class="hd"><b>${m.n}</b> <span class="m">· ${m.com} · ${fmt(m.p)} habitants</span></div>`+SVS.map(([k,l])=>{ const y1=has(k,m), dk=SV.d[k]&&SV.d[k][m.i];
-      const extra = y1 ? (SV.n[k][m.i]>1?`${fmt(SV.n[k][m.i])} al municipi`:'al municipi') : (k==='hospital' ? `urgències a ${fmt(SV.min[m.i])} min segons el model` : (dk?`a ${fmt(dk,1)} km en línia recta`:'no consta al municipi'));
+      const extra = y1 ? (SV.n[k][m.i]>1?`${fmt(SV.n[k][m.i])} al municipi`:'al municipi') : (k==='hospital' ? `urgències a ${fmt(SV.min[m.i],1)} min segons el model` : (dk?`a ${fmt(dk,1)} km en línia recta`:'no consta al municipi'));
       return `<div class="it"><i style="background:${y1?RED:'transparent'}"></i><span><b>${SVS.findIndex(d=>d[0]===k)+1}. ${l}</b><small>${extra}</small></span></div>`; }).join('');
   } else {
-    html=`<div class="hd">Probabilitat estimada per a un municipi d’uns <b>${$('#svNout').textContent} habitants</b></div>`+SVS.map(([k,l])=>{ const v=at(k,svX);
+    html=`<div class="hd">Probabilitat estimada per a un municipi d’uns <b>${$('#svNout').textContent} habitants</b></div>`+SVS.map(([k,l])=>{ const v=at(k,logN);
       return `<div class="it"><i style="background:${rgba(RED,v)}"></i><span><b>${SVS.findIndex(d=>d[0]===k)+1}. ${l}</b><small>${pct(v,0)}</small></span></div>`; }).join('')+
       `<div class="hd" style="margin:.5rem 0 0;font-size:13px;color:var(--muted)">${fmt(smaller.length)} municipis tenen menys habitants. Representen un ${pct(d3.sum(smaller,m=>m.a)/TA)} del territori i un ${pct(d3.sum(smaller,m=>m.p)/TP)} de la població.</div>`;
   }
@@ -628,7 +648,7 @@ function updLad(){
 }
 $('#svN').addEventListener('input',e=>{ svX=+e.target.value; svM=null; $('#svQ').value=''; updLad(); });
 $('#svQ').addEventListener('change',e=>{ const m=byName.get(e.target.value.trim().toLowerCase()); if(!m) return; svM=m; svX=Math.log10(Math.max(m.p,10)); $('#svN').value=svX; updLad(); });
-$('#svNote').textContent='Estimem les corbes amb una regressió logística a partir dels 947 municipis. Els números identifiquen els serveis de la llista i se situen al 50% o al 75% per facilitar la lectura. Cada ratlleta representa un municipi. Centres docents autoritzats 2025/26 (inclou aules hospitalàries); farmàcies i hospitals SISCAT, 2026; biblioteques i cinemes, 2025; esport, dades 2024; estacions Renfe/FGC, sense metro. Hospitals SISCAT: titularitats públiques i privades d’utilització pública. Distàncies externes en línia recta des del punt municipal de referència (ajuntament o centroide); si el servei consta dins el municipi, s’hi assigna zero.';
+$('#svNote').textContent='Estimem les corbes amb una regressió logística a partir dels 947 municipis. Els números identifiquen els serveis de la llista i se situen al 50% o al 75% per facilitar la lectura. Cada ratlleta representa un municipi. Centres docents autoritzats 2025/26 (inclou aules hospitalàries); farmàcies i hospitals SISCAT, setembre del 2026; biblioteques i cinemes, 2025; esport, dades 2024; estacions Renfe/FGC segons els horaris de setembre del 2026, sense metro. Hospitals SISCAT: titularitats públiques i privades d’utilització pública. Distàncies externes en línia recta des del punt municipal de referència (ajuntament o centroide); si el servei consta dins el municipi, s’hi assigna zero.';
 
 /* --- 14b. Temps fins a urgències --- */
 let hoT=30, hoShown=false;
@@ -641,7 +661,7 @@ const hSvg2=baseMap('#mHosp');
 const hoRead=()=>{ const o=over(hoT), p=d3.sum(o,m=>m.p);
   return `<b>${fmt(p)} habitants</b> (${pct(p/TP)}) viuen en ${fmt(o.length)} municipis amb un temps estimat superior a ${hoT} minuts. Ocupen el <b>${pct(d3.sum(o,m=>m.a)/TA,0)}</b> del territori. <span class="m">Toca un municipi.</span>`; };
 const hoL=muniLayer(hSvg2,()=>LAND,m=>{ const h=MUN[SV.hosp[m.i]];
-  $('#rHosp').innerHTML=`<b>${m.n}</b> <span class="m">${m.com}</span><br><span class="num">${fmt(SV.min[m.i])} minuts estimats en cotxe (${fmt(SV.km[m.i])} km) fins al centre ${h===m?'del mateix municipi':pr('de',h.n)}.</span>`; },()=>{ $('#rHosp').innerHTML=hoRead(); });
+  $('#rHosp').innerHTML=`<b>${m.n}</b> <span class="m">${m.com}</span><br><span class="num">${fmt(SV.min[m.i],1)} minuts estimats en cotxe (${fmt(SV.km[m.i],1)} km) fins al centre ${h===m?'del mateix municipi':pr('de',h.n)}.</span>`; },()=>{ $('#rHosp').innerHTML=hoRead(); });
 meshLayer(hSvg2,'mesh',COMMESH); meshLayer(hSvg2,'outline',OUTLINE);
 const hosDots=hSvg2.append('g').style('pointer-events','none').selectAll('circle').data(SV.hospitals).join('circle').attr('transform',d=>`translate(${proj([d[0],d[1]])})`).attr('r',0).attr('fill',INK).attr('stroke',BG).attr('stroke-width',1.5).style('vector-effect','non-scaling-stroke');
 function hoPaint(){ $('#hoTout').textContent=hoT+'′'; if(hoShown) paint(hoL.ps,hoFill); $('#rHosp').innerHTML=hoRead(); }
@@ -650,7 +670,7 @@ $('#legHosp').innerHTML=HC.map((c,i)=>`<div><i style="background:${c}"></i><span
 hoPaint();
 onView($('#mHosp'),()=>{ hoShown=true; revealFill(hoL.ps,hoFill); hosDots.transition().delay((d,i)=>RM?0:600+i*20).duration(RM?0:400).attr('r',3.2*W/Math.max(300,$('#mHosp').clientWidth)); });
 { const cw={}; MUN.forEach(m=>{ (cw[m.com]=cw[m.com]||[0,0]); cw[m.com][0]+=SV.min[m.i]*m.p; cw[m.com][1]+=m.p; }); const cm=Object.entries(cw).map(([c,[a,p]])=>[c,a/p]).sort((a,b)=>b[1]-a[1]);
-  $('#hoNote').textContent=`Si ponderem els temps pel nombre d’habitants de cada municipi, la mitjana al Barcelonès és de ${fmt(cw['Barcelonès'][0]/cw['Barcelonès'][1],0)} minuts. La mitjana més alta és la ${de(byC[cm[0][0]])}, amb ${fmt(cm[0][1],0)} minuts. Amb OSRM i OpenStreetMap calculem el temps des de nou punts de sortida i triem el trajecte més ràpid. Un punt és la referència municipal i els altres vuit són a 700 metres al voltant seu. El càlcul exclou el trajecte fins al punt de sortida, el trànsit i els centres de fora de Catalunya o de fora de la xarxa pública (SISCAT).`; }
+  $('#hoNote').textContent=`Si ponderem els temps pel nombre d’habitants de cada municipi, la mitjana al Barcelonès és de ${fmt(cw['Barcelonès'][0]/cw['Barcelonès'][1],0)} minuts. La mitjana més alta és la ${de(byC[cm[0][0]])}, amb ${fmt(cm[0][1],0)} minuts. Amb la xarxa d’OpenStreetMap disponible a OSRM el setembre del 2026 vam calcular el temps des de nou punts de sortida i vam triar el trajecte més ràpid. Un punt és la referència municipal i els altres vuit són a 700 metres al voltant seu. Agrupem els centres amb coordenades molt properes abans de calcular les rutes. El càlcul exclou el trajecte fins al punt de sortida, el trànsit i els centres de fora de Catalunya o de fora de la xarxa pública (SISCAT).`; }
 
 /* --- 14c. Universitat --- */
 const UNI=Object.fromEntries(SV.uni.filter(d=>byC[d[0]])), UT=d3.sum(Object.values(UNI));
@@ -699,13 +719,18 @@ const pkPs=pkSvg.append('g').selectAll('path').data(CV).join('path').attr('class
 meshLayer(pkSvg,'outline',OUTLINE);
 let pkBins=[];
 const pkFill=c=>{ const v=pkVal(c,pkS,pkU); let i=0; while(i<pkBins.length&&v>=pkBins[i]) i++; return R[Math.min(7,i+1)]; };
+const pkRate=v=>fmt(v,v<1?2:v<10?1:0);
 const pkRead=()=>{ const a=grp(pkS,pkU,true), b=grp(pkS,pkU,false), l=PKS.find(d=>d[0]===pkS)[1].toLowerCase(), u=pkU==='hab'?'per 10.000 habitants':'per 100 km²';
-  const r=a>b?a/b:b/a; return `<b>${cap(l)} ${u}</b>: ${fmt(a,a<10?1:0)} a les cinc comarques seleccionades i ${fmt(b,b<10?1:0)} a la resta de Catalunya. ${r>=1.15?`<b>${fmt(r,1)} vegades</b> més ${a>b?'a les cinc comarques seleccionades':'a la resta del país'}.`:'Pràcticament igual.'} <span class="m">Toca una comarca.</span>`; };
-const pkH=hoverable(pkSvg,pkPs,c=>{ const v=pkVal(c,pkS,pkU); $('#rPk').innerHTML=`<b>${cap(withArt(c.c))}</b>: ${fmt(v,v<10?1:0)} ${PKS.find(d=>d[0]===pkS)[1].toLowerCase()} ${pkU==='hab'?'per 10.000 habitants':'per 100 km²'}. <span class="m">${fmt(d3.sum(c.ms,m=>SV.n[pkS][m.i]))} en total.</span>`; },()=>{ $('#rPk').innerHTML=pkRead(); });
+  const r=a>b?a/b:b/a, where=a>b?'a les cinc comarques seleccionades':'a la resta del país';
+  const comparison=a===b?'La proporció és la mateixa.':r<2?`La taxa és un <b>${pct(r-1,1)} més alta</b> ${where}.`:`La taxa ${where} és <b>${fmt(r,1)} vegades</b> la de l’altre grup.`;
+  return `<b>${cap(l)} ${u}</b>: ${pkRate(a)} a les cinc comarques seleccionades i ${pkRate(b)} a la resta de Catalunya. ${comparison} <span class="m">Toca una comarca.</span>`; };
+const pkH=hoverable(pkSvg,pkPs,c=>{ const v=pkVal(c,pkS,pkU); $('#rPk').innerHTML=`<b>${cap(withArt(c.c))}</b>: ${pkRate(v)} ${PKS.find(d=>d[0]===pkS)[1].toLowerCase()} ${pkU==='hab'?'per 10.000 habitants':'per 100 km²'}. <span class="m">${fmt(d3.sum(c.ms,m=>SV.n[pkS][m.i]))} en total.</span>`; },()=>{ $('#rPk').innerHTML=pkRead(); });
 function pkPaint(){
-  const vs=CV.map(c=>pkVal(c,pkS,pkU)).sort((a,b)=>a-b); pkBins=[1,2,3,4,5,6].map(q=>d3.quantileSorted(vs,q/7));
+  const vs=CV.map(c=>pkVal(c,pkS,pkU)).sort((a,b)=>a-b);
+  // Els valors nuls o repetits no han de generar franges buides a la llegenda.
+  pkBins=[...new Set([1,2,3,4,5,6].map(q=>d3.quantileSorted(vs,q/7)))].filter(v=>v>0);
   if(pkShown) paint(pkPs,pkFill); pkH.clear(); $('#rPk').innerHTML=pkRead();
-  const f=v=>fmt(v,v<10?1:0); $('#legPk').innerHTML=[0,...pkBins].map((b,i)=>`<div><i style="background:${R[i+1]}"></i><span>${i?f(b):''}</span></div>`).join('')+`<span style="font-size:11px;color:var(--muted);align-self:flex-end;margin-left:.5rem;white-space:nowrap">${pkU==='hab'?'per 10.000 hab.':'per 100 km²'}</span>`;
+  $('#legPk').innerHTML=[0,...pkBins].map((b,i)=>`<div><i style="background:${R[i+1]}"></i><span>${i?pkRate(b):''}</span></div>`).join('')+`<span style="font-size:11px;color:var(--muted);align-self:flex-end;margin-left:.5rem;white-space:nowrap">${pkU==='hab'?'per 10.000 hab.':'per 100 km²'}</span>`;
   $('#pkS').innerHTML=PKS.map(([k,l])=>`<button class="chip" data-pks="${k}" aria-pressed="${k===pkS}">${l}</button>`).join('');
   $$('[data-pks]').forEach(b=>b.addEventListener('click',()=>{ pkS=b.dataset.pks; pkPaint(); }));
 }

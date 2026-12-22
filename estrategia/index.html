@@ -68,10 +68,10 @@
       <span class="cap">i els meus estalvis rendeixen</span>
       <div class="seg" role="group" aria-label="Rendiment dels estalvis"><button data-sg="cash" aria-pressed="false">0%</button><button data-sg="inf" aria-pressed="false">com la inflació</button><button data-sg="mine" aria-pressed="true">el meu 5%</button></div>
     </div>
-    <svg class="viz" id="race" role="img" aria-label="Estalvi acumulat contra el preu de l’entrada d’un pis" style="max-width:697px"></svg>
+    <svg class="viz" id="race" role="img" aria-label="Estalvi acumulat, entrada i despeses inicials de compra" style="max-width:697px"></svg>
     <div class="gkey"><span><i style="background:var(--red)"></i>El teu estalvi</span><span><i style="background:var(--ink)"></i>Entrada i despeses (30% del preu)</span></div>
     <p class="readout" id="rRace" aria-live="polite"></p>
-    <p class="note">Imports en euros de cada any, sense descomptar la inflació. Comprovem cada mes si els estalvis cobreixen l’entrada i les despeses. El gràfic mostra un punt cada trimestre i continua com si encara estiguessis estalviant.</p>
+    <p class="note">Imports en euros de cada any, sense descomptar la inflació. Comprovem cada mes si els estalvis cobreixen l’entrada i les despeses. El gràfic mostra un punt cada mes i continua com si encara estiguessis estalviant.</p>
   </section>
 
   <section>
@@ -107,7 +107,7 @@
   <section>
     <h2>Què arrisques quan dediques temps a un producte propi?</h2>
     <p>Imagina que dediques tres de cada deu hores de feina a desenvolupar un producte. Et queden set hores per facturar serveis. Si el producte troba clients, pots continuar cobrant-ne durant anys. Si falla, perds els ingressos de les hores que hi has dedicat.</p>
-    <p>Cada fila mostra 400 simulacions de deu anys. Cada punt representa els ingressos nets acumulats en una simulació. Com més a la dreta, més ingressos. La ratlla discontínua marca el que guanyaries si cobressis sempre el mateix. Canvia la probabilitat d’èxit i observa quants punts queden a l’esquerra.</p>
+    <p>Cada fila mostra 400 simulacions de deu anys. Cada punt representa els ingressos nets acumulats en una simulació. Com més a la dreta, més ingressos. L’escala comprimeix els imports més alts per poder mostrar tots els resultats. La ratlla discontínua marca el que guanyaries si cobressis sempre el mateix. Canvia la probabilitat d’èxit i observa quants punts queden a l’esquerra.</p>
     <div class="ctrl"><label>Probabilitat que un llançament funcioni <input type="range" id="pWin" min="2" max="30" value="10"><output id="pWinV">10%</output></label></div>
     <div class="seg" role="group" aria-label="Estratègia a ressaltar"><button data-sh="0" aria-pressed="false">Només serveis</button><button data-sh=".3" aria-pressed="true">70% serveis i 30% productes</button><button data-sh="1" aria-pressed="false">Només productes</button></div>
     <svg class="viz" id="lives" role="img" aria-label="Ingressos nets en deu anys per a tres estratègies, amb 400 simulacions cadascuna" style="max-width:697px"></svg>
@@ -132,7 +132,7 @@
       <p class="note" style="margin:0">Fonts</p>
       <ul>
         <li>INE. <a href="https://www.ine.es/jaxiT3/Tabla.htm?t=24078">Índex de preus de consum per comunitats autònomes</a> i <a href="https://www.ine.es/jaxiT3/Tabla.htm?t=59392">Enquesta trimestral de cost laboral</a>.</li>
-        <li>Ministeri d’Habitatge i Agenda Urbana. <a href="https://apps.fomento.gob.es/BoletinOnline2/?nivel=2&orden=35000000">Valor taxat de l’habitatge lliure</a>.</li>
+        <li>Ministeri d’Habitatge i Agenda Urbana. <a href="https://datos.gob.es/es/catalogo/e05233601-valor-tasado-de-la-vivienda">Valor taxat de l’habitatge lliure</a>.</li>
         <li>Incasòl. <a href="https://analisi.transparenciacatalunya.cat/d/qww9-bvhh">Preu mitjà del lloguer d’habitatges per municipi</a>, Dades obertes de Catalunya.</li>
         <li>Banc Mundial, <a href="https://www.worldbank.org/en/research/commodity-markets">Pink Sheet</a>, i Banc Central Europeu, <a href="https://data.ecb.europa.eu/">ECB Data Portal</a>.</li>
       </ul>

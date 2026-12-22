@@ -102,7 +102,7 @@ function drawStarts(){
   g.append('rect').attr('x',d=>x(d.y)).attr('width',x.bandwidth()).attr('y',t).attr('height',H-b-t).attr('fill','transparent');
   g.append('rect').attr('x',d=>x(d.y)).attr('width',x.bandwidth()).attr('rx',1.5).attr('y',d=>Math.min(y(d.g),y(100))).attr('height',d=>Math.abs(y(d.g)-y(100))).attr('fill',d=>d.y===sy?RED:d.g<100?MUTED:R[2]);
   TK.forEach(v=>svg.append('text').attr('class','ax').attr('x',lw-5).attr('y',y(v)).attr('dy','.35em').attr('text-anchor','end').text(fmt(v)+' €'));
-  xAxis(svg,d=>x(d)+x.bandwidth()/2,H-b,START.filter(v=>v%(W<500?5:2)===0||v===sy));
+  xAxis(svg,d=>x(d)+x.bandwidth()/2,H-b,START.filter(v=>v===sy || (v%(W<500?5:2)===0 && Math.abs(x(v)-x(sy))>32)));
   g.on('click',(e,d)=>{ sy=d.y; $('#boxY').value=sy; $('#boxYr').textContent=sy; drawBox({box:true}); });
 }
 $('#boxY').min=START[0]; $('#boxY').max=START[START.length-1]; $('#boxY').value=sy; $('#boxYr').textContent=sy;
@@ -185,7 +185,7 @@ $('[data-rm="real"]').textContent='En dòlars de '+UY;
 function drawReal(shown){
   const svg=d3.select('#real'); const [W,H]=sizeOf(svg,697,.6,300,440); const t=22,b=24;
   const x=d3.scaleLinear().domain([1800,UY]).range([0,W]);
-  const k=rMode==='real'?2:1; const pts=GR.filter(d=>d[1]!=null);
+  const k=rMode==='real'?2:1;
   const y=rMode==='real'?d3.scaleLinear().domain([0,4000]).range([H-b,t]):d3.scaleLog().domain([10,5000]).range([H-b,t]);
   yGrid(svg,y,0,W,rMode==='real'?[0,1000,2000,3000,4000]:[10,20,50,100,200,500,1000,2000,5000].filter(v=>W>=500||[10,100,1000].includes(v)),v=>fmt(v)+' $');
   xAxis(svg,x,H-b,W<500?[1800,1850,1900,1950,2000]:[1800,1825,1850,1875,1900,1925,1950,1975,2000,2025]);
@@ -201,7 +201,14 @@ function drawReal(shown){
   if(!shown.real){ p1.attr('opacity',0); p2.attr('opacity',0); svg.node()._rv=()=>{ p1.attr('opacity',1); p2.attr('opacity',1); drawOn(p1,1600); drawOn(p2,900,1600); }; }
   const dot=svg.append('circle').attr('r',4).attr('fill',RED).style('display','none');
   const R0=`<span class="m">Toca el gràfic.</span> ${rMode==='real'?`En dòlars de ${UY}.`:'En dòlars de cada any, escala logarítmica: distàncies iguals indiquen canvis percentuals iguals.'} Els forats exclouen anys amb convertibilitat dels bitllets suspesa o preu variable; no volen dir que no hi hagués paritat legal de les monedes.`;
-  crosshair(svg,x,t,H-b,xv=>{ const d=nearest(pts,xv); dot.style('display',null).attr('cx',x(d[0])).attr('cy',y(d[k]));
+  crosshair(svg,x,t,H-b,xv=>{
+    const d=nearest(GR,xv);
+    if(d[1]==null){
+      dot.style('display','none');
+      $('#rReal').textContent=`${d[0]} · No hi ha cap preu comparable a la sèrie per a aquest any.`;
+      return d[0];
+    }
+    dot.style('display',null).attr('cx',x(d[0])).attr('cy',y(d[k]));
     $('#rReal').innerHTML=`<b>${d[0]}</b>: una unça, ${fmt(d[1],d[1]<100?2:0)} $ de l’època, que són <b>${fmt(d[2])} $ de ${UY}</b>.`; return d[0]; },
     ()=>{ dot.style('display','none'); $('#rReal').innerHTML=R0; });
   $('#rReal').innerHTML=R0;
@@ -228,7 +235,7 @@ function drawMon(shown){
   const band=svg.append('path').attr('d',d3.area().x(p=>x(p[0])).y0(p=>y(p[2])).y1(p=>y(p[1]))(o.pts)).attr('fill',R[0]);
   const pm=svg.append('path').attr('class','line').attr('d',ln(2)(o.pts)).attr('stroke',INK);
   const pg=svg.append('path').attr('class','line').attr('d',ln(1)(o.pts)).attr('stroke',RED).attr('stroke-width',2.6);
-  const L=endLabels(svg,[{y:y(o.end[1]),c:RED,n:'or',v:'×'+fmt(o.end[1],0)},{y:y(o.end[2]),c:INK,n:'diners',v:'×'+fmt(o.end[2],1)}],W-rp+8,15,shown.mon);
+  const L=endLabels(svg,[{y:y(o.end[1]),c:RED,n:'or',v:'×'+fmt(o.end[1],1)},{y:y(o.end[2]),c:INK,n:'diners',v:'×'+fmt(o.end[2],1)}],W-rp+8,15,shown.mon);
   if(!shown.mon){ [pm,pg,band].forEach(p=>p.attr('opacity',0)); svg.node()._rv=()=>{ pm.attr('opacity',1); pg.attr('opacity',1); drawOn(pm,1600); drawOn(pg,1600,200); band.transition().delay(RM?0:1500).duration(700).attr('opacity',1); L.forEach(l=>l.transition().delay(RM?0:1700).attr('opacity',1)); }; }
   const d1=svg.append('circle').attr('r',4).attr('fill',RED).style('display','none'), d2=svg.append('circle').attr('r',4).attr('fill',INK).style('display','none');
   const R0=`<span class="m">Toca el gràfic.</span> On la franja és ampla, l’or s’ha allunyat dels diners. El punt més car respecte dels diners va ser el ${o.rmax[0]}; el més barat, el ${o.rmin[0]}.`;
@@ -255,14 +262,15 @@ function drawHeat(shown){
   svg.node()._rv=()=>cells.transition().delay(c=>RM?0:(c.b-c.a)*25).duration(300).attr('opacity',1);
   HY.filter(v=>v%10===0||v===1971).forEach(v=>{ if(v<HY[n-1]) svg.append('text').attr('class','ax').attr('x',lw-4).attr('y',cy(v)+s/2).attr('dy','.35em').attr('text-anchor','end').text(W<500?"’"+String(v).slice(2):v);
     if(v>HY[0]) svg.append('text').attr('class','ax').attr('x',cx(v)+s/2).attr('y',H-8).attr('text-anchor','middle').text(W<500?"’"+String(v).slice(2):v); });
-  svg.append('text').attr('class','ax').attr('x',W).attr('y',12).attr('text-anchor','end').text('compra ↑ · venda →');
+  svg.append('text').attr('class','ax').attr('x',lw+6).attr('y',14).text('compra ↑ · venda →');
   const hl=svg.append('rect').attr('fill','none').attr('stroke',INK).attr('stroke-width',1.5).style('display','none');
   const R0='<span class="m">Toca un quadret.</span>';
-  const pick=e=>{ const [px,py]=d3.pointer(e,svg.node()); const b=Math.round((px-lw)/s-.5)+HY[1], a=HY[n-2]-Math.round(py/s-.5); const c=CELLS.find(c=>c.a===a&&c.b===b); if(!c){ return; }
+  const pick=e=>{ const [px,py]=d3.pointer(e,svg.node()); const b=Math.round((px-lw)/s-.5)+HY[1], a=HY[n-2]-Math.round(py/s-.5); const c=CELLS.find(c=>c.a===a&&c.b===b); if(!c){ clearHeat(); return; }
     hl.style('display',null).attr('x',cx(c.b)).attr('y',cy(c.a)).attr('width',s).attr('height',s);
-    $('#rHeat').innerHTML=`Comprant el <b>${c.a}</b> i venent el <b>${c.b}</b>: ${c.tot>=1?'guanyes':'perds'} <b>${pct(Math.abs(c.tot-1),0)}</b> de poder de compra, ${c.ann>=0?'+':'−'}${fmt(Math.abs(c.ann)*100,1)}% l’any.`; };
-  svg.on('pointermove',pick).on('pointerdown',pick).on('pointerleave',e=>{ if(e.pointerType==='mouse'){ hl.style('display','none'); $('#rHeat').innerHTML=R0; } });
-  Comu.setClear(svg.node(),()=>{ hl.style('display','none'); $('#rHeat').innerHTML=R0; });
+    $('#rHeat').innerHTML=`Comprant el <b>${c.a}</b> i venent el <b>${c.b}</b>: ${c.tot>=1?'guanyes':'perds'} <b>${pct(Math.abs(c.tot-1))}</b> de poder de compra, ${c.ann>=0?'+':'−'}${fmt(Math.abs(c.ann)*100,1)}% l’any.`; };
+  const clearHeat=()=>{ hl.style('display','none'); $('#rHeat').innerHTML=R0; };
+  svg.on('pointermove',pick).on('pointerdown',pick).on('pointerleave',e=>{ if(e.pointerType==='mouse') clearHeat(); });
+  Comu.setClear(svg.node(),clearHeat);
   $('#rHeat').innerHTML=R0;
 }
 
@@ -285,7 +293,7 @@ function drawDd(shown){
   const dot=svg.append('circle').attr('r',4).attr('fill',INK).style('display','none');
   const R0='<span class="m">Toca el gràfic.</span> Mitjanes anuals, en dòlars descomptant la inflació dels EUA.';
   crosshair(svg,x,t,H-b,xv=>{ const d=nearest(DD,xv); dot.style('display',null).attr('cx',x(d[0])).attr('cy',y(d[1]));
-    $('#rDd').innerHTML=`<b>${d[0]}</b>: `+(d[1]>-.005?'l’or és al seu màxim real fins aleshores.':`${pct(-d[1],0)} per sota del màxim anterior.`); return d[0]; },
+    $('#rDd').innerHTML=`<b>${d[0]}</b>: `+(d[1]===0?'l’or és al seu màxim real fins aleshores.':`${pct(-d[1])} per sota del màxim anterior.`); return d[0]; },
     ()=>{ dot.style('display','none'); $('#rDd').innerHTML=R0; });
   $('#rDd').innerHTML=R0;
 }

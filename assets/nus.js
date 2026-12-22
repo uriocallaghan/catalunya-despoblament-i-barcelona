@@ -16,10 +16,12 @@ $('#upd').textContent=`Dades fins al ${HL}`;
 
 /* =========== 1. HABITANTS PER HABITATGE NOU =========== */
 // Els dos recomptes són de l’1 de gener. Incloem l’any inicial i excloem el final.
-const PER=N.pop.slice(1).map((p,i)=>{ const [a,pa]=N.pop[i], [b,pb]=p, h=sumY(acabCat,a,b-1); return {a,b,dp:pb-pa,h,r:(pb-pa)/h}; });
+const PER=N.pop.slice(1).map((p,i)=>{ const [a,anterior,pa=anterior]=N.pop[i], [b,pb]=p, h=sumY(acabCat,a,b-1); return {a,b,dp:pb-pa,h,r:(pb-pa)/h}; });
 const P0=PER[0], PL=PER[PER.length-1];
+const [breakYear, register, census] = N.pop.find(row => row.length === 3) || [];
+if (census) $('#popBreak').textContent = `El ${breakYear}, l’Idescat comptava ${fmt(register)} persones al padró i ${fmt(census)} al cens.`;
 $('#h1').textContent=`Entre el ${PL.a} i el ${PL.b}, Catalunya va guanyar ${fmt(PL.r,1)} habitants per cada habitatge acabat.`;
-$('#lead').textContent=`L’1 de gener del ${PL.b} a Catalunya hi vivien ${fmt(PL.dp)} persones més que el mateix dia del ${PL.a}. En aquell interval es van acabar ${fmt(PL.h)} habitatges. Entre el ${P0.a} i el ${P0.b}, l’augment de població havia estat d’${fmt(P0.r,1)} habitants per habitatge acabat.`;
+$('#lead').textContent=`Entre els censos de l’1 de gener del ${PL.a} i de l’1 de gener del ${PL.b}, la població de Catalunya va augmentar en ${fmt(PL.dp)} persones. En aquell interval es van acabar ${fmt(PL.h)} habitatges. Entre el ${P0.a} i el ${P0.b}, l’augment de població havia estat d’${fmt(P0.r,1)} habitants per habitatge acabat.`;
 $('#leadDetail').textContent=`Els deu quadrats vermells es mantenen fixos perquè puguis comparar períodes. Com més punts negres hi ha, més ha crescut la població en relació amb l’obra nova. Per saber quants pisos fan falta també cal mirar quantes persones viuen juntes i quins habitatges ja construïts estan disponibles.`;
 let per=PER.length-1;
 $('#perSeg').innerHTML=PER.map((p,i)=>`<button data-pe="${i}" aria-pressed="${i===per}">${p.a}–${String(p.b).slice(2)}</button>`).join('');
@@ -96,7 +98,7 @@ function drawHh(shown){
   svg.node()._rv=()=>{ bars.forEach((r,j)=>r.transition().delay((d,i)=>RM?0:i*250+j*120).duration(700).ease(d3.easeCubicOut).attr('y',function(d){ return y(Math.max(0,d[this.dataset.k])); }).attr('height',function(d){ return y(0)-y(Math.max(0,d[this.dataset.k])); }));
     labs.forEach(l=>l.transition().delay(RM?0:1300).attr('opacity',1)); };
   const R0='<span class="m">Toca un període.</span>';
-  const sel=d=>{ g.attr('opacity',o=>o===d?1:.4); $('#rHh').innerHTML=`<b>${d.a+1}–${d.b}</b>: ${fmt(Math.round(d.l/1000))}.000 llars noves i ${fmt(Math.round(d.h/1000))}.000 habitatges acabats. ${d.l>d.h?`<b>${fmt(d.l/d.h,1)} llars per habitatge.</b>`:`<b>${fmt(d.h/d.l,1)} habitatges per llar.</b>`}`; };
+  const sel=d=>{ g.attr('opacity',o=>o===d?1:.4); $('#rHh').innerHTML=`<b>${d.a+1}–${d.b}</b>: ${fmt(d.l)} llars més i ${fmt(d.h)} habitatges acabats. ${d.l>d.h?`<b>${fmt(d.l/d.h,1)} llars per habitatge.</b>`:`<b>${fmt(d.h/d.l,1)} habitatges per llar.</b>`}`; };
   const clear=()=>{ g.attr('opacity',1); $('#rHh').innerHTML=R0; };
   g.on('pointerenter',(e,d)=>sel(d)).on('click',(e,d)=>sel(d)); svg.on('pointerleave',e=>{ if(e.pointerType==='mouse') clear(); }); setClear(svg.node(),clear);
   $('#rHh').innerHTML=R0;
@@ -167,12 +169,13 @@ seg('rm',v=>{ rMode=v; drawRate({rate:true}); });
 const YI=N.bde.rendibilitat_lloguer.filter(p=>bv('diposit_1_2_anys',p[0])!=null).map(p=>({y:p[0],r:p[1],d:bv('diposit_1_2_anys',p[0])}));
 const yg=YI.reduce((p,c)=>c.r-c.d>p.r-p.d?c:p), yL=YI[YI.length-1];
 $('#yieldTitle').textContent=`Quan va ser més gran la diferència entre el rendiment del lloguer i el d’un dipòsit?`;
-$('#yieldLede').textContent=`A Espanya, la distància màxima es va registrar el ${yg.y}. El lloguer anual equivalia a l’${fmt(yg.r,1)}% del valor de l’habitatge i els dipòsits nous a més d’un any i fins a dos oferien un ${fmt(yg.d,2)}%. La franja ombrejada mostra la diferència entre els dos percentatges.`;
+$('#yieldLede').textContent=`A Espanya, la distància màxima es va registrar el ${yg.y}. El lloguer anual equivalia al ${fmt(yg.r,2)}% del valor de l’habitatge i els dipòsits nous a més d’un any i fins a dos oferien un ${fmt(yg.d,2)}%. Aquell any la diferència va ser de ${fmt(yg.r-yg.d,2)} punts percentuals. La franja ombrejada mostra com ha variat al llarg del temps.`;
 $('#yieldLedeDetail').textContent=`El ${yL.y}, per cada cent euros invertits, el lloguer generava ${fmt(yL.r,2)} € bruts l’any i el dipòsit, ${fmt(yL.d,2)} €. Per saber què queda al propietari caldria restar-hi despeses com les reparacions i tenir en compte els mesos sense llogater. El valor del pis també pot pujar o baixar.`;
 function drawYield(shown){
   const svg=d3.select('#yield'); const [W,Ht]=sizeOf(svg,697,.52,260,380); const t=18,b=24,rp=W<500?84:120;
-  const x=d3.scaleLinear().domain([YI[0].y,yL.y]).range([0,W-rp]), y=d3.scaleLinear().domain([0,10]).range([Ht-b,t]);
-  yGrid(svg,y,0,W-rp,[0,2,4,6,8,10],v=>v?v+'%'+(v===10?' l’any':''):'0');
+  const ymax=Math.ceil(d3.max(YI,d=>Math.max(d.r,d.d)));
+  const x=d3.scaleLinear().domain([YI[0].y,yL.y]).range([0,W-rp]), y=d3.scaleLinear().domain([0,ymax]).range([Ht-b,t]);
+  yGrid(svg,y,0,W-rp,y.ticks(5),v=>v?v+'%'+(v===ymax?' l’any':''):'0');
   xAxis(svg,x,Ht-b,W<500?[2005,2015,2025]:d3.range(2005,yL.y+1,5));
   const gap=svg.append('path').attr('d',d3.area().x(d=>x(d.y)).y0(d=>y(d.d)).y1(d=>y(d.r))(YI)).attr('fill',R[0]);
   const pr=svg.append('path').attr('class','line').attr('d',d3.line().x(d=>x(d.y)).y(d=>y(d.r))(YI)).attr('stroke',RED).attr('stroke-width',2.6);
@@ -183,7 +186,7 @@ function drawYield(shown){
   const d1=svg.append('circle').attr('r',4).attr('fill',RED).style('display','none'), d2=svg.append('circle').attr('r',4).attr('fill',INK).style('display','none');
   const R0='<span class="m">Toca el gràfic.</span>';
   crosshair(svg,x,t,Ht-b,xv=>{ const d=YI.find(o=>o.y===Math.round(xv)); if(!d) return null; d1.style('display',null).attr('cx',x(d.y)).attr('cy',y(d.r)); d2.style('display',null).attr('cx',x(d.y)).attr('cy',y(d.d));
-    $('#rYield').innerHTML=`<b>${d.y}</b>: lloguer brut <b>${fmt(d.r,1)}%</b>, dipòsit ${fmt(d.d,2)}%. <span class="m">${fmt(d.r-d.d,1)} punts de diferència.</span>`; return d.y; },
+    $('#rYield').innerHTML=`<b>${d.y}</b>: lloguer brut <b>${fmt(d.r,1)}%</b>, dipòsit ${fmt(d.d,2)}%. <span class="m">${fmt(Math.abs(d.r-d.d),2)} punts percentuals a favor del ${d.r>d.d?'lloguer':'dipòsit'}.</span>`; return d.y; },
     ()=>{ d1.style('display','none'); d2.style('display','none'); $('#rYield').innerHTML=R0; });
   $('#rYield').innerHTML=R0;
 }

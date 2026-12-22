@@ -69,7 +69,7 @@ Per actualitzar les fonts, vegeu `scripts/serveis/descarrega.sh`.
 ## Diners de paper
 
 ```bash
-python3 scripts/diners/descarrega.py   # descarrega les fonts a data/raw/diners-*.csv (cal: pip install xlrd)
+python3 scripts/diners/descarrega.py   # descarrega les fonts a data/raw/diners-*.csv
 node scripts/diners/dades.mjs          # regenera data/diners.json i mostra les xifres clau
 ```
 
@@ -82,7 +82,7 @@ python3 scripts/nus/descarrega.py      # descarrega les fonts a data/raw/nus-*.c
 node scripts/nus/dades.mjs             # regenera data/nus.json i mostra les xifres clau
 ```
 
-Fonts: Ministeri d'Habitatge i Agenda Urbana (habitatges lliures iniciats i acabats i habitatge protegit, taules 3.1, 3.2 i 1.6 del butlletí), Banc d'Espanya (quadre 1.5 de la síntesi d'indicadors: llars de l'EPA, preu sobre renda, esforç teòric, tipus, crèdit, rendibilitat del lloguer, dipòsits, costos de construcció), OCDE (Affordable Housing Database, PH4.2 i HM1.3), Eurostat (ilc_lvho07c), BIS (preus residencials) i Idescat (padró). `data/raw/nus-estudis.csv` recull els resultats de Garcia-López et al. (2020) sobre Airbnb a Barcelona. Si els servidors oficials no són accessibles, `--local <carpeta>` llegeix els mateixos fitxers originals.
+Fonts: Ministeri d'Habitatge i Agenda Urbana (habitatges lliures iniciats i acabats i habitatge protegit, taules 3.1, 3.2 i 1.6 del butlletí), Banc d'Espanya (quadre 1.5 de la síntesi d'indicadors: llars de l'EPA, preu sobre renda, esforç teòric, tipus, crèdit, rendibilitat del lloguer, dipòsits, costos de construcció), OCDE (Affordable Housing Database, PH4.2 i HM1.3), Eurostat (ilc_lvho07c), BIS (preus residencials) i Idescat (padró fins al 2021 i censos del 2021 i el 2025). `data/raw/nus-estudis.csv` recull els resultats de Garcia-López et al. (2020) sobre Airbnb a Barcelona. Si els servidors oficials no són accessibles, `--local <carpeta>` llegeix els mateixos fitxers originals.
 
 ## Fonts
 

@@ -38,6 +38,7 @@
     </div>
     <svg class="map" id="mHero" role="img" aria-label="Mapa dels 947 municipis de Catalunya"></svg>
     <p class="readout" id="rHero" aria-live="polite"></p>
+    <p class="note">Els límits simplificats no conserven la superfície de Sant Hipòlit de Voltregà, Puigdàlber i Castellfollit de la Roca. Als mapes municipals els indiquem amb rombes de mida fixa. Tots tres compten en els totals amb la superfície oficial.</p>
   </header>
 
   <section>
@@ -54,7 +55,7 @@
   <section>
     <h2>Cada punt representa aproximadament 500 persones</h2>
     <p>La densitat mitjana pot amagar la mida d’una ciutat. En aquest mapa comptem persones. Un municipi de 5.000 habitants hi aporta deu punts, tant si ocupa una vall sencera com si és un nucli compacte.</p>
-    <p>Els punts es reparteixen a l’atzar dins de cada municipi. Permeten veure com es concentra la població al litoral i al voltant de Barcelona, però la seva posició no indica on són les cases.</p>
+    <p>Els punts es reparteixen a l’atzar dins de cada municipi o, si se n’ha perdut el contorn, al voltant del centre. Permeten veure com es concentra la població al litoral i al voltant de Barcelona, però la seva posició no indica on són les cases.</p>
     <canvas class="map" id="cDots" role="img" aria-label="Mapa il·lustratiu de punts: aproximadament 500 habitants per punt"></canvas>
     <p class="note" id="dotsNote"></p>
   </section>
@@ -183,7 +184,7 @@
   <section>
     <h2 id="hoTitle"></h2>
     <p>Per estimar el temps en cotxe fins a urgències, busquem el trajecte més ràpid fins a un centre de la xarxa sanitària d’utilització pública amb urgències les 24 hores. Hi ha centres d’urgències d’atenció primària (CUAP) i serveis especialitzats, com les urgències pediàtriques.</p>
-    <p>Mou el control per destacar els municipis on el trajecte estimat supera els minuts que has triat. Hi comptem tots els residents del municipi. El temps real pot variar segons el punt de sortida, el trànsit i el tipus d’atenció que calgui.</p>
+    <p>Mou el control per destacar els municipis on el trajecte estimat supera els minuts que has triat. Hi comptem tots els residents del municipi. La comparació es fa amb dècimes de minut. El temps real pot variar segons el punt de sortida, el trànsit i el tipus d’atenció que calgui.</p>
     <div class="slider rv"><span class="yr" id="hoTout">30′</span><input type="range" id="hoT" min="5" max="90" step="5" value="30" aria-label="Minuts modelitzats fins al dispositiu d’urgències"></div>
     <svg class="map" id="mHosp" role="img" aria-label="Mapa del temps estimat en cotxe fins a un dispositiu d’urgències"></svg>
     <div class="legend rv" id="legHosp"></div>
@@ -227,10 +228,10 @@
     <div class="sources">
       <p class="note" style="margin:0">Fonts</p>
       <ul>
-        <li>Idescat. <a href="https://www.idescat.cat/indicadors/?id=aec&n=15903">Altitud, superfície i població. Municipis</a>, 2025 (Cens de població anual).</li>
-        <li>Idescat. <a href="https://www.idescat.cat/indicadors/?id=aec&n=15227">Densitat de població. Comarques i Aran</a> i <a href="https://www.idescat.cat/indicadors/?id=aec&n=15902">Nombre de municipis i població</a>, 2025. Adscripció comarcal a 1 de gener de 2025: Aiguafreda encara s’hi compta al Vallès Oriental, abans del <a href="https://www.idescat.cat/novetats/?id=5312">canvi a Osona</a> amb efectes de l’1 d’agost.</li>
+        <li>Idescat. <a href="https://www.idescat.cat/indicadors/?id=aec&amp;n=15903&amp;t=202500">Altitud, superfície i població. Municipis</a>, 2025 (Cens de població anual).</li>
+        <li>Idescat. <a href="https://www.idescat.cat/indicadors/?id=aec&amp;n=15227&amp;t=202500">Densitat de població. Comarques i Aran</a> i <a href="https://www.idescat.cat/indicadors/?id=aec&amp;n=15902&amp;t=202500">Nombre de municipis i població</a>, 2025. Per quadrar amb els totals comarcals de l’1 de gener del 2025 comptem Aiguafreda al Vallès Oriental, tot i que la taula municipal ja recull el <a href="https://www.idescat.cat/novetats/?id=5312">canvi a Osona</a> amb efectes de l’1 d’agost.</li>
         <li>Idescat. <a href="https://www.idescat.cat/pub/?id=shd&n=1341&t=199100&by=com">Sèries històriques demogràfiques. Evolució de la població de fet</a>, comarques i <a href="https://www.idescat.cat/pub/?id=shd&n=1341&geo=mun&t=199100">municipis</a>, 1857–1991, i <a href="https://www.idescat.cat/pub/?id=pmh&n=446&geo=mun">padró municipal</a>, 1998–2021.</li>
-        <li>Idescat. <a href="https://www.idescat.cat/pub/?id=degurba&amp;n=18126">Estadística del grau d’urbanització 2025</a> (quadrícula d’1 km²).</li>
+        <li>Idescat. <a href="https://www.idescat.cat/pub/?id=degurba&amp;n=18126&amp;t=202500">Estadística del grau d’urbanització 2025</a> (quadrícula d’1 km²).</li>
         <li>Límits municipals: Instituto Geográfico Nacional, via es-atlas (TopoJSON).</li>
         <li>Serveis: Dades obertes de Catalunya (<a href="https://analisi.transparenciacatalunya.cat/d/kvmv-ahh4">centres docents 2025/26</a>, <a href="https://analisi.transparenciacatalunya.cat/d/8gmd-gz7i">equipaments</a>, <a href="https://analisi.transparenciacatalunya.cat/d/nrmq-ytje">establiments sanitaris</a>, <a href="https://analisi.transparenciacatalunya.cat/d/48s6-82h2">equipaments culturals</a>, <a href="https://analisi.transparenciacatalunya.cat/d/5zd6-bk6r">instal·lacions esportives</a>, <a href="https://analisi.transparenciacatalunya.cat/d/5kd9-2wex">alumnat universitari</a>); estacions de Renfe i FGC (GTFS); límits municipals de l’ICGC.</li>
         <li>Temps en cotxe: <a href="https://project-osrm.org/">OSRM</a> amb dades d’OpenStreetMap.</li>

@@ -58,7 +58,14 @@ document.addEventListener('pointerdown',e=>{ for(let i=CLEARS.length-1;i>=0;i--)
 const setClear=(node,f)=>{ for(let i=CLEARS.length-1;i>=0;i--) if(CLEARS[i][0]===node) CLEARS.splice(i,1); CLEARS.push([node,f]); };
 const pw=(svg,maxW)=>Math.min(svg.node().parentNode.clientWidth||Math.max(280,innerWidth-40),maxW);
 function sizeOf(svg,maxW,ratio,minH,maxH){ const W=pw(svg,maxW); const H=Math.round(Math.max(minH,Math.min(maxH,W*ratio))); svg.attr('viewBox',`0 0 ${W} ${H}`).attr('width',W).attr('height',H); svg.selectAll('*').remove(); svg.on('.',null); return [W,H]; }
-const drawOn=(path,dur,delay)=>{ if(RM) return; const n=path.node(), L=n.getTotalLength(); path.attr('stroke-dasharray',L+' '+L).attr('stroke-dashoffset',L).transition().delay(delay||0).duration(dur||1800).ease(d3.easeCubicInOut).attr('stroke-dashoffset',0).on('end',()=>path.attr('stroke-dasharray',null)); };
+function drawOn(path, dur, delay){
+  if(RM) return;
+  const length=path.node().getTotalLength();
+  const pattern=path.attr('stroke-dasharray');
+  path.attr('stroke-dasharray',length+' '+length).attr('stroke-dashoffset',length)
+    .transition().delay(delay||0).duration(dur||1800).ease(d3.easeCubicInOut)
+    .attr('stroke-dashoffset',0).on('end',()=>path.attr('stroke-dasharray',pattern));
+}
 function crosshair(svg, x, y0, y1, onMove, onClear){
   const g=svg.append('g').attr('class','cross').style('display','none'); g.append('line').attr('y1',y0).attr('y2',y1);
   const hit=svg.append('rect').attr('x',x.range()[0]).attr('width',x.range()[1]-x.range()[0]).attr('y',y0).attr('height',y1-y0).attr('fill','transparent').style('cursor','crosshair');

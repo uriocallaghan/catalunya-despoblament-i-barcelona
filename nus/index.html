@@ -31,10 +31,10 @@
     <p class="lead" id="lead"></p>
     <p id="leadDetail"></p>
     <div class="seg" role="group" aria-label="Període" id="perSeg"></div>
-    <svg class="viz" id="per" role="img" aria-label="Augment de població a Catalunya per cada deu habitatges acabats, per períodes entre padrons" style="max-width:520px"></svg>
+    <svg class="viz" id="per" role="img" aria-label="Augment de població a Catalunya per cada deu habitatges acabats, per períodes entre recomptes" style="max-width:520px"></svg>
     <div class="gkey"><span><i style="background:var(--red);border-radius:1px"></i>Habitatge acabat</span><span><i style="background:var(--ink)"></i>Habitant de més</span></div>
     <p class="readout" id="rPer" aria-live="polite"></p>
-    <p class="note">Habitants: padró municipal (Idescat) a 1 de gener, i cens del 2025. Habitatges acabats: habitatge lliure acabat (estimació del Ministeri d’Habitatge i Agenda Urbana) més habitatge protegit amb qualificació definitiva, sumats des de l’any inicial fins a l’any anterior al segon recompte. El recompte d’obra nova exclou pisos rehabilitats, canvis d’ús i habitatges que deixen d’estar buits.</p>
+    <p class="note">Períodes del 1998 al 2021: padró municipal a 1 de gener. Període 2021–2025: cens de població a 1 de gener. <span id="popBreak"></span> Cada interval compara dos recomptes de la mateixa font. Habitatges acabats: habitatge lliure acabat (estimació del Ministeri d’Habitatge i Agenda Urbana) més habitatge protegit amb qualificació definitiva, sumats des de l’any inicial fins a l’any anterior al segon recompte. El recompte d’obra nova exclou pisos rehabilitats, canvis d’ús i habitatges que deixen d’estar buits.</p>
   </header>
 
   <section>
@@ -86,7 +86,7 @@
     <p id="yieldLedeDetail"></p>
     <svg class="viz" id="yield" role="img" aria-label="Rendibilitat bruta del lloguer i tipus dels dipòsits bancaris, Espanya" style="max-width:697px"></svg>
     <p class="readout" id="rYield" aria-live="polite"></p>
-    <p class="note">Rendibilitat bruta del lloguer: lloguer anual dividit pel preu de l’habitatge, abans de despeses, impostos i períodes sense llogater (Banc d’Espanya). Dipòsits: tipus dels dipòsits nous de les llars a més d’un any i fins a dos (Banc d’Espanya). La rendibilitat del lloguer exclou els canvis en el valor de l’immoble. Espanya, mitjanes anuals.</p>
+    <p class="note">Rendibilitat bruta del lloguer: lloguer anual dividit pel preu de l’habitatge, abans de despeses, impostos i períodes sense llogater (Banc d’Espanya). Dipòsits: tipus dels dipòsits nous de les llars a més d’un any i fins a dos (Banc d’Espanya). Per a cada any calculem la mitjana dels quatre valors trimestrals del lloguer, cadascun referit als dotze mesos anteriors, i dels dotze tipus mensuals dels dipòsits. La rendibilitat del lloguer exclou els canvis en el valor de l’immoble. Espanya.</p>
   </section>
 
   <section>
@@ -152,9 +152,9 @@
     <div class="sources">
       <p class="note" style="margin:0">Fonts</p>
       <ul>
-        <li>Ministeri d’Habitatge i Agenda Urbana, Butlletí estadístic. <a href="https://apps.fomento.gob.es/BoletinOnline2/sedal/32201000.XLS">Habitatges lliures acabats</a>, <a href="https://apps.fomento.gob.es/BoletinOnline2/sedal/32200500.XLS">habitatges lliures iniciats</a> i <a href="https://apps.fomento.gob.es/BoletinOnline2/sedal/31306000.XLS">habitatges protegits amb qualificació definitiva</a>, per comunitats i províncies.</li>
+        <li>Ministeri d’Habitatge i Agenda Urbana, Butlletí estadístic. <a href="https://apps.fomento.gob.es/BoletinOnline2/sedal/32201000.XLS">Habitatges lliures acabats</a>, <a href="https://apps.fomento.gob.es/BoletinOnline2/sedal/32200500.XLS">habitatges lliures iniciats</a> i <a href="https://apps.fomento.gob.es/BoletinOnline2/sedal/31306000.XLS">habitatges protegits amb qualificació definitiva</a>, per comunitats i províncies. La <a href="https://publicaciones.transportes.gob.es/downloadcustom/sample/1090#page=7">taula 1.2 de l’Observatori d’Habitatge i Sòl</a> recull els totals espanyols del 2003 al 2020. Des del 2008 també es poden consultar els fitxers mensuals d’<a href="https://cdn.mivau.gob.es/portal-web-mivau/Datos_MIVAU/CSV/VDP005_01.csv">obra nova</a> i de <a href="https://cdn.mivau.gob.es/portal-web-mivau/Datos_MIVAU/CSV/VDP007_01.csv">qualificacions d’habitatge protegit</a>.</li>
         <li>Banc d’Espanya. <a href="https://www.bde.es/webbe/es/estadisticas/compartido/datos/csv/si_1_5.csv">Síntesi d’indicadors, quadre 1.5: habitatge</a> (llars de l’EPA, accessibilitat, tipus, crèdit, rendibilitat i tinença).</li>
-        <li>Idescat. <a href="https://www.idescat.cat/pub/?id=pmh">Padró municipal d’habitants</a> i <a href="https://www.idescat.cat/pub/?id=censph">Cens de població</a>.</li>
+        <li>Idescat. <a href="https://www.idescat.cat/pub/?id=pmh&amp;n=446">Padró municipal d’habitants</a>, <a href="https://www.idescat.cat/pub/?id=censp&amp;n=16845">Cens del 2021</a> i <a href="https://www.idescat.cat/pub/?id=censp&amp;n=5992&amp;t=202500">Cens del 2025</a>.</li>
         <li>OCDE. <a href="https://oe.cd/ahd">Affordable Housing Database</a>: PH4.2, parc de lloguer social, i HM1.3, tinença de l’habitatge.</li>
         <li>Eurostat. <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_lvho07c/default/table">Taxa de sobrecàrrega de despeses d’habitatge per tinença</a> (ilc_lvho07c).</li>
         <li>BIS. <a href="https://data.bis.org/topics/RPP">Preus residencials seleccionats</a>, Espanya.</li>

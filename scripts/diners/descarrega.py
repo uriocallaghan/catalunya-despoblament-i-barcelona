@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Descarrega les fonts de l'article «Diners» i les desa a data/raw/diners-*.csv.
 
-Ús: python3 scripts/diners/descarrega.py   (cal `pip install xlrd` per al fitxer .xls del Ministeri)
+Ús: python3 scripts/diners/descarrega.py
 Després: node scripts/diners/dades.mjs
 """
 import csv, html, io, json, os, re, sys, urllib.request, zipfile, xml.etree.ElementTree as ET
@@ -86,21 +86,32 @@ for sid, name in (('WALCL', 'fed-balanc'), ('M2SL', 'eua-m2')):
     save(name, ['data', sid], rd[1:])
 
 # --- Valor taxat de l'habitatge lliure (Ministeri d'Habitatge i Agenda Urbana, €/m², trimestral des del 1995).
-import xlrd
-b = xlrd.open_workbook(file_contents=get('https://apps.fomento.gob.es/BoletinOnline2/sedal/35101000.XLS'))
+# El Ministeri publica els trimestres fora d’ordre i repeteix el total nacional.
+url = 'https://cdn.mivau.gob.es/portal-web-mivau/Datos_MIVAU/CSV/VDP006_01.csv'
+columns = {('PROVINCIA', '00'): 'espanya', ('CCAA', '09'): 'catalunya', ('PROVINCIA', '08'): 'provincia_barcelona'}
+prices = {}
+for row in csv.DictReader(io.StringIO(text(url)), delimiter=';'):
+    level = row['NIVEL_TERRITORIAL']
+    code = row['COD_PROV'] if level == 'PROVINCIA' else row['COD_CCAA']
+    column = columns.get((level, code))
+    if not column:
+        continue
+    quarter = f"{row['ANIO']}T{row['TRIMESTRE']}"
+    value = float(row['VALOR_TASADO_EUR_M2'].replace(',', '.'))
+    period = prices.setdefault(quarter, {})
+    if column in period or value <= 0:
+        raise ValueError(f'Taxació duplicada o invàlida: {quarter}, {column}')
+    period[column] = value
+
 rows = []
-for s in b.sheets():
-    hdr, qs = s.row_values(11), s.row_values(13)
-    byname = {str(s.cell_value(r, 1)).strip(): s.row_values(r) for r in range(s.nrows)}
-    year = None
-    for c in range(2, s.ncols):
-        m = re.search(r'(\d{4})', str(hdr[c]))
-        if m: year = int(m.group(1))
-        q = str(qs[c]).strip()
-        if not re.match(r'[1-4]', q) or year is None: continue
-        v = [byname[k][c] for k in ('TOTAL NACIONAL', 'Cataluña', 'Barcelona')]
-        if all(x not in ('', None) for x in v): rows.append([f'{year}T{q[0]}'] + [round(float(x), 1) for x in v])
-save('habitatge', ['trimestre', 'espanya', 'catalunya', 'provincia_barcelona'], rows)
+for i, quarter in enumerate(sorted(prices)):
+    expected = f'{1995 + i // 4}T{1 + i % 4}'
+    if quarter != expected or len(prices[quarter]) != len(columns):
+        raise ValueError(f'Falten taxacions de {expected}')
+    rows.append([quarter] + [prices[quarter][column] for column in columns.values()])
+if not rows:
+    raise ValueError('El Ministeri no ha retornat cap taxació')
+save('habitatge', ['trimestre', *columns.values()], rows)
 
 # --- Cost salarial total per treballador i mes (INE, Enquesta trimestral de cost laboral, des del 2000).
 et = ine(59392)

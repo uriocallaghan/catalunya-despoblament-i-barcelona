@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Per què s’ha encarit l’habitatge: més gent que habitatges nous, una construcció que no s’ha refet, tipus d’interès que van amagar el preu, el pis com a inversió, un parc social mínim i una generació que lloga. Gràfics interactius amb dades oficials.">
+<meta name="description" content="Com han canviat la construcció i el nombre de llars? Quin pes tenen les hipoteques i els lloguers en el pressupost familiar? Gràfics de Catalunya i Espanya.">
 <meta property="og:title" content="El nus: per què s’ha encarit l’habitatge">
-<meta property="og:description" content="Catalunya suma molta més gent que habitatges nous. Gràfics interactius sobre les causes de l’encariment de l’habitatge, amb dades del Ministeri, el Banc d’Espanya, l’OCDE i Eurostat.">
+<meta property="og:description" content="Com ha evolucionat la construcció a Catalunya mentre creixia la població? Gràfics interactius sobre les causes de l’encariment de l’habitatge, amb dades del Ministeri, el Banc d’Espanya, l’OCDE i Eurostat.">
 <meta property="og:url" content="https://stats.uriocallaghan.com/nus/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
@@ -29,16 +29,18 @@
   <header>
     <h1 id="h1"></h1>
     <p class="lead" id="lead"></p>
+    <p id="leadDetail"></p>
     <div class="seg" role="group" aria-label="Període" id="perSeg"></div>
-    <svg class="viz" id="per" role="img" aria-label="Habitants nous a Catalunya per cada deu habitatges acabats, per períodes entre padrons" style="max-width:520px"></svg>
-    <div class="gkey"><span><i style="background:var(--red);border-radius:1px"></i>Habitatge acabat</span><span><i style="background:var(--ink)"></i>Habitant nou</span></div>
+    <svg class="viz" id="per" role="img" aria-label="Augment de població a Catalunya per cada deu habitatges acabats, per períodes entre padrons" style="max-width:520px"></svg>
+    <div class="gkey"><span><i style="background:var(--red);border-radius:1px"></i>Habitatge acabat</span><span><i style="background:var(--ink)"></i>Habitant de més</span></div>
     <p class="readout" id="rPer" aria-live="polite"></p>
-    <p class="note">Habitants: padró municipal (Idescat) a 1 de gener, i cens del 2025. Habitatges acabats: habitatge lliure acabat (estimació del Ministeri d’Habitatge i Agenda Urbana) més habitatge protegit amb qualificació definitiva, sumats des de l’any següent al primer padró fins a l’any del segon. No compta pisos rehabilitats, canvis d’ús ni habitatges que deixen d’estar buits.</p>
+    <p class="note">Habitants: padró municipal (Idescat) a 1 de gener, i cens del 2025. Habitatges acabats: habitatge lliure acabat (estimació del Ministeri d’Habitatge i Agenda Urbana) més habitatge protegit amb qualificació definitiva, sumats des de l’any inicial fins a l’any anterior al segon recompte. El recompte d’obra nova exclou pisos rehabilitats, canvis d’ús i habitatges que deixen d’estar buits.</p>
   </header>
 
   <section>
     <h2 id="buildTitle"></h2>
     <p id="buildLede"></p>
+    <p id="buildLedeDetail"></p>
     <div class="slider"><button class="play" id="buildPlay" aria-label="Reprodueix">▶</button><span class="yr" id="buildYr"></span><input type="range" id="buildT" step="1" aria-label="Any"></div>
     <svg class="viz" id="build" role="img" aria-label="Habitatges acabats a Catalunya cada any: cada quadrat, mil habitatges" style="max-width:420px"></svg>
     <div class="gkey"><span><i style="background:var(--red);border-radius:1px"></i>Habitatge lliure</span><span><i style="background:var(--r6);border-radius:1px"></i>Habitatge protegit</span></div>
@@ -49,43 +51,48 @@
   <section>
     <h2 id="hhTitle"></h2>
     <p id="hhLede"></p>
-    <svg class="viz" id="hh" role="img" aria-label="Llars noves i habitatges acabats a Espanya per períodes" style="max-width:697px"></svg>
-    <div class="gkey"><span><i style="background:var(--ink);border-radius:1px"></i>Llars noves</span><span><i style="background:var(--red);border-radius:1px"></i>Habitatges acabats</span></div>
+    <p id="hhLedeDetail"></p>
+    <svg class="viz" id="hh" role="img" aria-label="Augment de llars i habitatges acabats a Espanya per períodes" style="max-width:697px"></svg>
+    <div class="gkey"><span><i style="background:var(--ink);border-radius:1px"></i>Augment de llars</span><span><i style="background:var(--red);border-radius:1px"></i>Habitatges acabats</span></div>
     <p class="readout" id="rHh" aria-live="polite"></p>
-    <p class="note">Llars: Enquesta de població activa (INE, base 2021), mitjana anual, recollida pel Banc d’Espanya; la diferència entre el primer i l’últim any de cada període. Habitatges: lliures acabats i protegits amb qualificació definitiva (Ministeri d’Habitatge i Agenda Urbana). No hi ha sèrie anual oficial de llars per a Catalunya en aquesta font. Durant la bombolla es van acabar més habitatges que llars noves: molts van quedar buits o de segona residència.</p>
+    <p class="note">Llars: Enquesta de població activa (INE, base 2021), mitjanes anuals recollides pel Banc d’Espanya. Comparem l’últim any de cada període amb l’any anterior a l’inici. Habitatges: lliures acabats i protegits amb qualificació definitiva (Ministeri d’Habitatge i Agenda Urbana). No hi ha sèrie anual oficial de llars per a Catalunya en aquesta font. Els dos totals de cada període s’expressen en milions.</p>
   </section>
 
   <section>
     <h2 id="credTitle"></h2>
     <p id="credLede"></p>
+    <p id="credLedeDetail"></p>
     <svg class="viz" id="cred" role="img" aria-label="Preu de l’habitatge en anys de renda d’una llar i crèdit hipotecari en percentatge del PIB, Espanya" style="max-width:697px"></svg>
     <p class="readout" id="rCred" aria-live="polite"></p>
-    <p class="note">Banc d’Espanya, Síntesi d’indicadors (quadre 1.5): preu d’un habitatge mitjà dividit per la renda bruta de la llar mediana, i saldo del crèdit a les llars per comprar habitatge en percentatge del PIB. Mitjanes anuals. Espanya.</p>
+    <p class="note">Banc d’Espanya, Síntesi d’indicadors (quadre 1.5): preu d’un habitatge mitjà dividit per la renda bruta disponible per llar, i saldo del crèdit a les llars per comprar habitatge en percentatge del PIB. Mitjanes anuals. Espanya.</p>
   </section>
 
   <section>
     <h2 id="rateTitle"></h2>
     <p id="rateLede"></p>
+    <p id="rateLedeDetail"></p>
     <div class="seg" role="group" aria-label="Què es mesura">
-      <button data-rm="esf" aria-pressed="true">La quota</button>
+      <button data-rm="esf" aria-pressed="true">Esforç hipotecari</button>
       <button data-rm="pr" aria-pressed="false">El preu en anys de renda</button>
     </div>
     <svg class="viz" id="rate" role="img" aria-label="Esforç teòric del primer any d’hipoteca i preu en anys de renda, Espanya, des del 1987" style="max-width:697px"></svg>
     <p class="readout" id="rRate" aria-live="polite"></p>
-    <p class="note">Esforç teòric: part de la renda bruta de la llar mediana que s’emporta el primer any d’hipoteca d’un habitatge mitjà, sense deduccions fiscals (Banc d’Espanya). Inclou el tipus d’interès i el termini de cada moment. Tipus: préstecs nous per comprar habitatge (Banc d’Espanya). Espanya, mitjanes anuals.</p>
+    <p class="note">Esforç teòric: part de la renda bruta disponible per llar destinada a les quotes del primer any d’hipoteca d’un habitatge tipus, sense deduccions fiscals (Banc d’Espanya). Inclou el tipus d’interès i el termini de cada moment. Tipus: préstecs nous per comprar habitatge (Banc d’Espanya). Espanya, mitjanes anuals.</p>
   </section>
 
   <section>
     <h2 id="yieldTitle"></h2>
     <p id="yieldLede"></p>
+    <p id="yieldLedeDetail"></p>
     <svg class="viz" id="yield" role="img" aria-label="Rendibilitat bruta del lloguer i tipus dels dipòsits bancaris, Espanya" style="max-width:697px"></svg>
     <p class="readout" id="rYield" aria-live="polite"></p>
-    <p class="note">Rendibilitat bruta del lloguer: lloguer anual dividit pel preu de l’habitatge, abans de despeses, impostos i períodes sense llogater (Banc d’Espanya). Dipòsits: tipus dels dipòsits nous de les llars a més d’un any i fins a dos (Banc d’Espanya). No inclou la revaloració del pis, que en aquests anys ha estat positiva. Espanya, mitjanes anuals.</p>
+    <p class="note">Rendibilitat bruta del lloguer: lloguer anual dividit pel preu de l’habitatge, abans de despeses, impostos i períodes sense llogater (Banc d’Espanya). Dipòsits: tipus dels dipòsits nous de les llars a més d’un any i fins a dos (Banc d’Espanya). La rendibilitat del lloguer exclou els canvis en el valor de l’immoble. Espanya, mitjanes anuals.</p>
   </section>
 
   <section>
     <h2 id="socTitle"></h2>
     <p id="socLede"></p>
+    <p id="socLedeDetail"></p>
     <div class="ghosts" id="soc"></div>
     <div class="gkey"><span><i style="background:var(--red);border-radius:1px"></i>Lloguer social</span><span><i style="background:var(--land);border-radius:1px"></i>La resta del parc</span></div>
     <p class="readout" id="rSoc" aria-live="polite"></p>
@@ -95,6 +102,7 @@
   <section>
     <h2 id="tenTitle"></h2>
     <p id="tenLede"></p>
+    <p id="tenLedeDetail"></p>
     <div class="seg" role="group" aria-label="Tinença">
       <button data-tn="Rent (private)" aria-pressed="true">De lloguer privat</button>
       <button data-tn="own" aria-pressed="false">En un habitatge de propietat</button>
@@ -107,6 +115,7 @@
   <section>
     <h2 id="obTitle"></h2>
     <p id="obLede"></p>
+    <p id="obLedeDetail"></p>
     <div class="slider"><span class="yr" id="obYr"></span><input type="range" id="obT" step="1" aria-label="Any"></div>
     <div class="ghosts" id="ob"></div>
     <p class="readout" id="rOb" aria-live="polite"></p>
@@ -116,28 +125,30 @@
   <section>
     <h2 id="realTitle"></h2>
     <p id="realLede"></p>
+    <p id="realLedeDetail"></p>
     <div class="seg" role="group" aria-label="Com es compta">
       <button data-bm="real" aria-pressed="true">Descomptant la inflació</button>
       <button data-bm="nom" aria-pressed="false">En euros de cada any</button>
     </div>
     <svg class="viz" id="bis" role="img" aria-label="Índex de preus de l’habitatge a Espanya des del 1971, nominal i real" style="max-width:697px"></svg>
     <p class="readout" id="rBis" aria-live="polite"></p>
-    <p class="note">Banc de Pagaments Internacionals (BIS), preus residencials seleccionats, Espanya: índex 2007 = 100, mitjana anual. El real descompta els preus de consum. Espanya sencera; a Barcelona la pujada recent ha estat més forta.</p>
+    <p class="note">Banc de Pagaments Internacionals (BIS), preus residencials seleccionats, Espanya: índex 2007 = 100, mitjana anual. El real descompta els preus de consum. La sèrie cobreix el conjunt del país.</p>
   </section>
 
   <section>
     <h2 id="abTitle"></h2>
     <p id="abLede"></p>
+    <p id="abLedeDetail"></p>
     <svg class="viz" id="ab" role="img" aria-label="Efecte estimat d’Airbnb sobre el lloguer i el preu de compra a Barcelona" style="max-width:560px"></svg>
     <p class="readout" id="rAb" aria-live="polite"></p>
     <p class="note">Garcia-López, Jofre-Monseny, Martínez-Mazza i Segú (2020), <a href="https://ddd.uab.cat/record/237144" class="back">Do short-term rental platforms affect housing markets? Evidence from Airbnb in Barcelona</a>, Journal of Urban Economics 119. Efecte acumulat estimat de l’activitat d’Airbnb sobre el lloguer i el preu, per barris de Barcelona.</p>
   </section>
 
   <section class="closing">
-    <h2>No hi ha un sol fil</h2>
+    <h2>Qui paga més per tenir un lloc on viure?</h2>
     <p id="close1"></p>
     <p id="close2"></p>
-    <p>Hi ha fils que aquesta pàgina no mesura perquè no tenen una sèrie oficial comparable: el temps i el cost de convertir sòl en solars, les llicències, la manca de mà d’obra a la construcció o el pes de les herències i les donacions en les compres. Els estudis els assenyalen, però amb xifres menys sòlides.</p>
+    <p>Per entendre què passa en un municipi concret caldria saber també quant de sòl s’hi pot edificar, quant triguen les llicències i quants pisos buits podrien tornar al mercat. Aquestes dades queden fora de la comparació.</p>
     <div class="sources">
       <p class="note" style="margin:0">Fonts</p>
       <ul>

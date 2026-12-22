@@ -69,13 +69,13 @@ function paint(sel,fill){ return sel.attr('fill',fill).style('--edge',function(d
 const BCN=MUN.find(m=>m.n==='Barcelona');
 const asc=[...MUN].sort((a,b)=>a.p-b.p); const SMALL=new Set(); { let s=0; for(const m of asc){ if(s>=BCN.p) break; s+=m.p; SMALL.add(m); } }
 const smallArea=d3.sum([...SMALL],m=>m.a), smallPop=d3.sum([...SMALL],m=>m.p);
-$('#h1').textContent=`Barcelona té tants habitants com ${fmt(SMALL.size)} municipis catalans junts.`;
-$('#lead').textContent=`Aquests ${fmt(SMALL.size)} pobles i viles sumen ${fmt(smallPop)} persones i ocupen el ${pct(smallArea/TA,0)} del territori. Barcelona, ${fmt(BCN.p)} persones en el ${pct(BCN.a/TA,2)}.`;
+$('#h1').textContent=`Barcelona té gairebé tants habitants com els ${fmt(SMALL.size)} municipis menys poblats de Catalunya junts.`;
+$('#lead').textContent=`A Barcelona hi viuen ${fmt(BCN.p)} persones en el ${pct(BCN.a/TA,2)} del territori català. Els ${fmt(SMALL.size)} municipis menys poblats sumen ${fmt(smallPop)} habitants i ocupen el ${pct(smallArea/TA,0)} del territori.`;
 $('#heroSmallBtn').textContent=`Els ${fmt(SMALL.size)} municipis`;
 let heroMode='both';
 const heroFill=m=> m===BCN ? (heroMode!=='small'?R[6]:LAND) : SMALL.has(m) ? (heroMode!=='bcn'?R[2]:LAND) : LAND;
 const hSvg=baseMap('#mHero');
-const hL=muniLayer(hSvg,()=>LAND,m=>{ $('#rHero').innerHTML=muniHTML(m)+(m===BCN?'':SMALL.has(m)?'<br><span class="m">Forma part dels '+fmt(SMALL.size)+' municipis que, junts, sumen tanta gent com Barcelona.</span>':'<br><span class="m">És un dels '+fmt(947-SMALL.size-1)+' municipis restants.</span>'); },()=>heroRead());
+const hL=muniLayer(hSvg,()=>LAND,m=>{ $('#rHero').innerHTML=muniHTML(m)+(m===BCN?'':SMALL.has(m)?'<br><span class="m">Forma part dels '+fmt(SMALL.size)+' municipis que, junts, sumen una mica més de població que Barcelona.</span>':'<br><span class="m">És un dels '+fmt(947-SMALL.size-1)+' municipis restants.</span>'); },()=>heroRead());
 meshLayer(hSvg,'mesh',COMMESH); meshLayer(hSvg,'outline',OUTLINE);
 function heroPaint(stagger){
   hL.ps.style('transition-delay',m=> stagger&&!RM ? (m===BCN?'1900ms':(SMALL.has(m)?Math.round(Math.random()*1500)+'ms':'0ms')) : '0ms'); paint(hL.ps,heroFill);
@@ -84,16 +84,16 @@ function heroPaint(stagger){
 function heroRead(){
   $('#rHero').innerHTML = heroMode==='bcn' ? `<b>Barcelona</b>: ${fmt(BCN.p)} habitants en ${fmt(BCN.a,2)} km².` :
     heroMode==='small' ? `<b>${fmt(SMALL.size)} municipis</b>: ${fmt(smallPop)} habitants en ${fmt(smallArea)} km².` :
-    `<b>Vermell fosc</b>: Barcelona. <b>Vermell clar</b>: els ${fmt(SMALL.size)} municipis que, junts, tenen la mateixa gent. <span class="m">Toca un municipi.</span>`;
+    `<b>Vermell fosc</b>: Barcelona. <b>Vermell clar</b>: els ${fmt(SMALL.size)} municipis menys poblats. <span class="m">Toca un municipi.</span>`;
 }
 $$('[data-hero]').forEach(b=>b.addEventListener('click',()=>{ heroMode=b.dataset.hero; $$('[data-hero]').forEach(x=>x.setAttribute('aria-pressed',x===b)); heroPaint(false); }));
 
 /* =========== 2. DENSITAT =========== */
 const low=MUN.filter(m=>m.d<10);
-$('#densLede').textContent=`${fmt(low.length)} municipis tenen menys de 10 habitants per km². Ocupen el ${pct(d3.sum(low,m=>m.a)/TA)} de Catalunya i hi viu el ${pct(d3.sum(low,m=>m.p)/TP)} de la població. A l’altre extrem, l’Hospitalet de Llobregat passa de 23.000.`;
+$('#densLede').textContent=`${fmt(low.length)} municipis tenen menys de 10 habitants per km². Ocupen el ${pct(d3.sum(low,m=>m.a)/TA)} de Catalunya i hi viu el ${pct(d3.sum(low,m=>m.p)/TP)} de la població. A l’altre extrem, l’Hospitalet de Llobregat supera els 23.000 habitants per km².`;
 const dSvg=baseMap('#mDens');
 const DENS0='Passa per sobre d’un municipi o toca’l.';
-const dL=muniLayer(dSvg,()=>LAND,m=>{ $('#rDens').innerHTML=muniHTML(m)+`<br><span class="m">És el municipi número ${fmt(rankD.get(m))} de 947 per densitat.</span>`; },()=>{ $('#rDens').textContent=DENS0; });
+const dL=muniLayer(dSvg,()=>LAND,m=>{ $('#rDens').innerHTML=muniHTML(m)+`<br><span class="m">Posició per densitat, de més a menys: ${fmt(rankD.get(m))} de ${fmt(MUN.length)}.</span>`; },()=>{ $('#rDens').textContent=DENS0; });
 onView($('#mDens'),()=>revealFill(dL.ps,m=>dcol(m.d)));
 meshLayer(dSvg,'mesh',COMMESH); meshLayer(dSvg,'outline',OUTLINE);
 const rankD=new Map([...MUN].sort((a,b)=>b.d-a.d).map((m,i)=>[m,i+1]));
@@ -104,7 +104,7 @@ $('#q').addEventListener('change',e=>{ const m=byName.get(e.target.value.trim().
 
 /* =========== 3. PUNTS =========== */
 const DOTS=(()=>{ const b=atob(D.dots); const u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return new Uint16Array(u.buffer); })();
-$('#dotsNote').textContent=`${fmt(DOTS.length/2)} punts. Els municipis de menys de 500 habitants reben un punt amb una probabilitat proporcional a la seva població.`;
+$('#dotsNote').textContent=`Hi ha ${fmt(DOTS.length/2)} punts. Per cada grup incomplet de 500 habitants, el recompte s’arrodoneix a l’atzar. Per exemple, un poble de 250 habitants té un 50% de probabilitats de rebre un punt i un 50% de quedar en blanc.`;
 const DORD=(()=>{ const n=DOTS.length/2, o=new Uint32Array(n), rr=d3.randomLcg(7); for(let i=0;i<n;i++) o[i]=i; for(let i=n-1;i>0;i--){ const j=Math.floor(rr()*(i+1)); const t=o[i]; o[i]=o[j]; o[j]=t; } return o; })();
 let dotsP=0;
 function drawDots(){
@@ -171,8 +171,8 @@ function labels(delay){
 }
 const READ0=()=>{ if(st.mode==='map') return '<span class="m">Toca un municipi o passa al cartograma.</span>';
   const t=Math.round(st.t), tot=totT(t), bcn=popT(BCN,t);
-  if(isData(t)) return `L’any <b>${t}</b> aquesta sèrie suma ${fmt(tot)} habitants. Barcelona n’era el ${pct(bcn/tot,0)}, la seva superfície objectiu al cartograma. <span class="m">Toca un municipi.</span>`;
-  const {k}=seg(t); return `<b>${t}</b>: aquesta sèrie interpolada suma uns ${fmt(Math.round(tot/1e4)*1e4)} habitants. Barcelona, prop del ${pct(bcn/tot,0)}. <span class="m">No hi ha dades municipals d’aquest any: el mapa s’interpola entre el ${YR[k]} i el ${YR[k+1]}.</span>`; };
+  if(isData(t)) return `L’any <b>${t}</b> aquesta sèrie suma ${fmt(tot)} habitants. A Barcelona hi vivia el ${pct(bcn/tot,0)} del total. Aquesta és la proporció que la ciutat hauria d’ocupar al dibuix. <span class="m">Toca un municipi.</span>`;
+  const {k}=seg(t); return `<b>${t}</b>: aquesta sèrie interpolada suma uns ${fmt(Math.round(tot/1e4)*1e4)} habitants. Barcelona, prop del ${pct(bcn/tot,0)}. <span class="m">Estimem la població i la forma del mapa a partir de les dades del ${YR[k]} i del ${YR[k+1]}.</span>`; };
 const bH=hoverable(bSvg,bPs,m=>{
   if(st.mode==='map'){ $('#rDor').innerHTML=muniHTML(m)+`<br><span class="m">Al mapa real ocupa el ${pct(m.a/TA)} de Catalunya; el ${pct(m.p/TP)} és la seva superfície objectiu al cartograma del 2025.</span>`; return; }
   const t=Math.round(st.t), v=popT(m,t), {k}=seg(t), exact=isData(t);
@@ -207,7 +207,7 @@ $('#dorYear').addEventListener('input',e=>{ if(st.play){ st.play=null; $('#dorPl
 shapeAt(st.t); yearUI(); $('#rDor').innerHTML=READ0();
 onView($('#mDor'),()=>{ st.shown=true; revealFill(bPs,m=>dcol(densNow(m))); });
 const errs=CA.err.map(e=>e*100);
-$('#cartNote').textContent=`Mètode: difusió de Gastner i Newman (PNAS, 2004), projecció d’àrea igual de Lambert, malla de 512 × 512 i fins a 5 iteracions. Error d’àrea final, ponderat per població: ${fmt(d3.min(errs),1)}–${fmt(d3.max(errs),1)}% segons l’any, després de simplificar i quantitzar. Fins al 1991, població de fet de censos i padrons referida als municipis existents el 1991; 1998–2021, padró; 2025, cens anual (Idescat). Els buits s’imputen per superfície dins de grups documentats o inferits del veïnat i de la variació demogràfica: no són genealogies municipals certificades. Hi ha ${NY} anys de referència; entre ells s’interpolen població i geometria. Tots els mapes s’ajusten a la mateixa caixa, no a una àrea total idèntica.`;
+$('#cartNote').textContent=`Hi ha ${NY} anys de referència. Fins al 1991 es comptava la població present, segons la divisió municipal del 1991. Del 1998 al 2021 fem servir el padró i el 2025, el cens anual. Quan falten dades, repartim la població segons la superfície dels municipis relacionats. En alguns casos deduïm aquesta relació per proximitat i evolució demogràfica. Entre dos anys amb dades estimem els valors intermedis. El mètode de Gastner i Newman conserva els veïnatges i aproxima les àrees, amb un error ponderat per població que va del ${fmt(d3.min(errs),1)}% al ${fmt(d3.max(errs),1)}% segons l’any.`;
 }).catch(e=>console.error(e));
 
 /* =========== 5. PICS =========== */
@@ -230,7 +230,7 @@ const TR=[500,2000,5000,10000,50000]; const TRL=['fins a 500','501–2.000','2.0
 const tcls=p=>{ for(let i=0;i<TR.length;i++) if(p<=TR[i]) return i; return 5; };
 const TC=[R[1],R[2],R[3],R[4],R[5],R[7]];
 const tram=TRL.map((l,i)=>{ const ms=MUN.filter(m=>tcls(m.p)===i); return {l,n:ms.length,a:d3.sum(ms,m=>m.a),p:d3.sum(ms,m=>m.p)}; });
-$('#tramTitle').textContent=`Un de cada tres ajuntaments governa un poble de 500 habitants o menys`;
+$('#tramTitle').textContent=`Un de cada tres municipis té 500 habitants o menys`;
 let tramF=null;
 const tSvg=baseMap('#mTram');
 let tramShown=false;
@@ -251,13 +251,13 @@ function tramPaint(){
 }
 function tramRead(){
   const t=tramF===null?tram[0]:tram[tramF];
-  $('#rTram').innerHTML = `<b>${fmt(t.n)} municipis ${tramF===null?'de 500 habitants o menys':'de '+t.l+' habitants'}</b>: el ${pct(t.n/947)} dels ajuntaments, el ${pct(t.a/TA)} del territori i el ${pct(t.p/TP)} de la població.`;
+  $('#rTram').innerHTML = `<b>${cap(t.l)} habitants</b> · ${fmt(t.n)} municipis (${pct(t.n/MUN.length)} del total), ${pct(t.a/TA)} del territori i ${pct(t.p/TP)} de la població.`;
 }
 
 /* =========== 7. LORENZ =========== */
 const LZ=(()=>{ const s=[...MUN].sort((a,b)=>b.d-a.d); let ca=0,cp=0; const pts=[[0,0,0]]; s.forEach((m,i)=>{ ca+=m.a; cp+=m.p; pts.push([ca/TA,cp/TP,i+1]); }); return pts; })();
 const lzAt=q=>{ for(const p of LZ) if(p[1]>=q) return p; return LZ[LZ.length-1]; };
-{ const h=lzAt(.5); $('#lorTitle').textContent=`La meitat de la gent viu en el ${pct(h[0])} del territori`; }
+{ const h=lzAt(.5); $('#lorTitle').textContent=`Els ${fmt(h[2])} municipis més densos apleguen la meitat de la població`; }
 let lorShown=false;
 function drawLor(){
   const svg=d3.select('#lor'); const Wd=Math.min(svg.node().parentNode.clientWidth,476), Hd=Wd; const m={l:34,r:8,t:10,b:30};
@@ -285,14 +285,14 @@ function updLor(){
   const g=svg.select('#lzMark'); g.select('circle').attr('cx',x(p[0])).attr('cy',y(p[1]));
   g.select('.lx').attr('x1',x(p[0])).attr('x2',x(p[0])).attr('y1',y(0)).attr('y2',y(p[1]));
   g.select('.ly').attr('x1',x(0)).attr('x2',x(p[0])).attr('y1',y(p[1])).attr('y2',y(p[1]));
-  $('#rLor').innerHTML=`El <b>${pct(p[1],0)}</b> de la població viu en el <b>${pct(p[0])}</b> del territori, repartit en ${fmt(p[2])} municipis. <span class="m">Mou el control.</span>`;
+  $('#rLor').innerHTML=`Per arribar a un mínim d’un ${pct(q,0)}, sumem <b>${fmt(p[2])} ${p[2]===1?'municipi':'municipis'}</b>. Població acumulada: <b>${pct(p[1])}</b>. Superfície acumulada: <b>${pct(p[0])}</b>.`;
 }
 $('#lorIn').addEventListener('input',updLor);
 
 /* =========== 8. ALTITUD =========== */
 const ALTB=[[0,100,'< 100 m'],[100,500,'100–500 m'],[500,1000,'500–1.000 m'],[1000,3000,'> 1.000 m']];
 const altS=ALTB.map(([a,b,l])=>{ const ms=MUN.filter(m=>m.alt>=a&&m.alt<b); return {l,n:ms.length,a:d3.sum(ms,m=>m.a),p:d3.sum(ms,m=>m.p)}; });
-$('#altTitle').textContent=`El ${pct(altS[0].p/TP,0)} de la gent viu en municipis amb la capital sota els 100 metres`;
+$('#altTitle').textContent=`El ${pct(altS[0].p/TP,0)} de la població viu en municipis amb el nucli principal per sota dels 100 metres`;
 function drawAlt(){
   const svg=d3.select('#alt'); const Wd=Math.min(svg.node().parentNode.clientWidth,697), Hd=Math.round(Math.max(320,Math.min(520,Wd*.66))); const m={l:44,r:10,t:40,b:34};
   svg.attr('viewBox',`0 0 ${Wd} ${Hd}`).attr('width',Wd).attr('height',Hd); svg.selectAll('*').remove();
@@ -318,15 +318,15 @@ const hipPop=new Array(HB).fill(0); MUN.forEach(m=>{ hipPop[Math.min(HB-1,Math.f
 const hipTop=HIP.reduce((k,a,i)=>a>0?i:k,0);
 const hipMed=(()=>{ let c=0; for(let i=0;i<HB;i++){ c+=HIP[i]; if(c>=HTA/2) return (i+(HTA/2-(c-HIP[i]))/HIP[i])*100; } })();
 const hip1000=d3.sum(HIP.slice(10))/HTA, popLow=hipPop[0]/TP;
-$('#hipTitle').textContent=`Però només el ${pct(HIP[0]/HTA,0)} del territori és per sota dels 100 metres`;
-$('#hipLede').textContent=`La meitat de la superfície estimada de Catalunya és per sobre dels ${fmt(Math.round(hipMed/10)*10)} metres i el ${pct(hip1000,0)} passa dels 1.000. A l’esquerra, superfície per altitud; a la dreta, població classificada per l’altitud del nucli capital municipal.`;
-$('#hipNote').textContent=`Territori: model digital de superfície Copernicus GLO-90 (inclou vegetació i edificacions), ${fmt(HTA)} km² mostrejats dins del límit de Catalunya, resolució nominal d’uns 90 m. Població: tota la del municipi a l’altitud del punt central del nucli capital (Idescat); no és l’altitud de cada domicili. Franges de 100 m. Adscripció comarcal a 1 de gener de 2025.`;
+$('#hipTitle').textContent=`Només el ${pct(HIP[0]/HTA,0)} del territori queda per sota dels 100 metres`;
+$('#hipLede').textContent=`La meitat del territori català se situa per damunt dels ${fmt(Math.round(hipMed/10)*10)} metres i el ${pct(hip1000,0)} supera els 1.000 metres. La franja més baixa destaca perquè concentra molta més població del que suggeriria la seva superfície.`;
+$('#hipNote').textContent=`Estimació a partir del model de superfície Copernicus GLO-90, que inclou vegetació i edificis. Les mostres cobreixen ${fmt(HTA)} km² amb una resolució aproximada de 90 metres. Per a la població fem servir l’altitud del centre del nucli capital que publica l’Idescat.`;
 let hipShown=false;
 function drawHip(){
   const svg=d3.select('#hip'); const Wd=Math.min(svg.node().parentNode.clientWidth,646), rows=hipTop+1, rh=Wd<500?9:11, top=26, Hd=top+rows*rh+8;
   svg.attr('viewBox',`0 0 ${Wd} ${Hd}`).attr('width',Wd).attr('height',Hd); svg.selectAll('*').remove();
   const mid=Wd/2, gap=Wd<500?30:42, maxV=Math.max(d3.max(HIP)/HTA,d3.max(hipPop)/TP);
-  const x=d3.scaleLinear().domain([0,maxV]).range([0,mid-gap]);
+  const x=d3.scaleLinear().domain([0,maxV]).range([0,mid-gap-40]);
   const yy=i=>top+(hipTop-i)*rh;
   svg.append('text').attr('class','ax').attr('x',mid-gap).attr('y',12).attr('text-anchor','end').text('Territori');
   svg.append('text').attr('class','ax').attr('x',mid+gap).attr('y',12).text('Població');
@@ -399,7 +399,7 @@ const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 
 /* =========== 9. BALANÇA =========== */
 let balSel='Barcelonès';
-$('#balTitle').textContent=`El ${pct(146/32108)} del territori acull el ${pct(2398280/8124126)} de la gent`;
+$('#balTitle').textContent=`El Barcelonès ocupa el ${pct(byC.Barcelonès.a/CTA)} del territori català i concentra el ${pct(byC.Barcelonès.p/CTP)} de la població`;
 let balShown=false;
 function drawBal(){
   const svg=d3.select('#bal'); const Wd=Math.min(svg.node().parentNode.clientWidth,646); const Hd=Math.round(Math.max(470,Math.min(700,Wd*1.2)));
@@ -421,7 +421,7 @@ function drawBal(){
 }
 function updBal(){
   d3.selectAll('#bal g.rb path').attr('opacity',d=>d.n===balSel?1:.5); d3.selectAll('#bal g.rb rect').attr('opacity',d=>d.n===balSel?1:.6);
-  const c=byC[balSel]; $('#rBal').innerHTML=`<b>${cap(withArt(c))}</b> ocupa el ${pct(c.a/CTA)} del territori i hi viu el ${pct(c.p/CTP)} de la gent. <span class="m">${fmt(c.d,c.d<100?1:0)} habitants per km².</span>`;
+  const c=byC[balSel]; $('#rBal').innerHTML=`<b>${cap(withArt(c))}</b> · ${pct(c.a/CTA)} del territori i ${pct(c.p/CTP)} de la població. <span class="m">${fmt(c.d,c.d<100?1:0)} habitants per km².</span>`;
 }
 
 /* =========== 10. CARTOGRAMA COMARCAL =========== */
@@ -461,7 +461,7 @@ function drawCart(){
 }
 function cRead(){
   const y=cYear(), c=cart.sel?byC[cart.sel]:null; let s;
-  if(!c) s = cart.mode==='area' ? '<span class="m">Mida segons els km² de cada comarca. Toca una bombolla.</span>' : (y===2025 ? 'El Barcelonès engoleix el mapa. L’Alta Ribagorça és un punt.' : `Catalunya l’any ${y}: ${fmt(d3.sum(C,cc=>popAt(cc,y)))} habitants.`);
+  if(!c) s = cart.mode==='area' ? '<span class="m">Mida segons els km² de cada comarca. Toca una bombolla.</span>' : (y===2025 ? 'El Barcelonès és la comarca més poblada i l’Alta Ribagorça, la menys poblada.' : `Catalunya l’any ${y}: ${fmt(d3.sum(C,cc=>popAt(cc,y)))} habitants.`);
   else if(y===null) s=`<b>${cap(withArt(c))}</b>: ${fmt(c.a)} km² i ${fmt(c.p)} habitants.`;
   else { const v=popAt(c,y); s = v ? `<b>${cap(withArt(c))}</b> l’any ${y}: ${fmt(v)} habitants.` + (y!==2025&&c.h ? CHANGED_COM.has(c.n)?` <span class="m">El territori comarcal ha canviat: el recompte actual (${fmt(c.p)}) no és directament comparable. Color neutre perquè no es calcula densitat històrica amb l’àrea actual.</span>`:` <span class="m">Avui: ${fmt(c.p)} (${c.p>=v?'+':'−'}${fmt(Math.abs(c.p/v-1)*100)}%).</span>` : '') : `El ${y}, els municipis ${de(c)} formaven part d’altres comarques.`; }
   $('#rCart').innerHTML=s;
@@ -472,17 +472,17 @@ $('#yearIn').addEventListener('input',e=>{ cart.yi=+e.target.value; $('#yearOut'
 /* =========== 11. FANTASMES =========== */
 // Saldo de població, no seguiment de les mateixes persones. No es comparen els territoris amb canvis comarcals indicats.
 const GH=C.filter(c=>c.h&&!CHANGED_COM.has(c.n)).map(c=>({c,series:[...c.h,c.p],now:c.p,y1900:c.h[4]})).filter(g=>g.now<g.y1900).sort((a,b)=>a.now/a.y1900-b.now/b.y1900);
-$('#ghostTitle').textContent=`${GH.length} comarques tenen avui menys habitants que l’any 1900`;
-$('#ghostLede').textContent=`Mentrestant, Catalunya ha passat d’${fmt(1.966382,2)} a ${fmt(8.124126,2)} milions de persones, i el Barcelonès, de ${fmt(570253)} a ${fmt(2398280)}.`;
+$('#ghostTitle').textContent=`${GH.length} comarques tenien menys habitants el 2025 que el 1900`;
+$('#ghostLede').textContent=`Del 1900 al 2025, Catalunya va passar d’${fmt(d3.sum(C,c=>popAt(c,1900))/1e6,2)} a ${fmt(CTP/1e6,2)} milions d’habitants. Al Priorat, en canvi, la població es va reduir a menys de la meitat. Al Ripollès, la diferència entre els dos anys és tot just d’un 1%.`;
 const GPER=500, GCOLS=10, GD=11;
 const histStart=d3.sum(C,c=>c.h?c.h[0]:0);
-$('#closingPop').textContent=`Entre el 1857 i el 2025 la població de Catalunya s’ha multiplicat per ${fmt(CTP/histStart,1)}. La concentració actual a Barcelona i altres nuclis contrasta amb aquestes ${GH.length} comarques, que tenen menys població que el 1900.`;
+$('#closingPop').textContent=`Entre el 1857 i el 2025 la població de Catalunya s’ha multiplicat per ${fmt(CTP/histStart,1)}. El creixement de Barcelona i d’altres ciutats ha compensat amb escreix la pèrdua de població de les ${GH.length} comarques que el 2025 tenien menys habitants que el 1900.`;
 $('#ghosts').innerHTML=GH.map((g,k)=>{
   const n=Math.round(g.y1900/GPER), keep=n-Math.round((g.y1900-g.now)/GPER), rows=Math.ceil(n/GCOLS), w=GCOLS*GD, h=rows*GD;
   const dots=d3.range(n).map(i=>`<circle cx="${(i%GCOLS)*GD+GD/2}" cy="${Math.floor(i/GCOLS)*GD+GD/2}" r="4" fill="${RED}" stroke="${RED}" stroke-width="1.2"${i>=keep?' class="lost"':''}/>`).join('');
   const sw=w, sh=34, xs=d3.scaleLinear().domain([1857,2025]).range([2,sw-2]), ys=d3.scaleLinear().domain([0,d3.max(g.series)]).range([sh-3,3]);
   const line=d3.line().x((v,i)=>xs(YEARS[i])).y(v=>ys(v)).curve(d3.curveMonotoneX)(g.series);
-  return `<div class="gc"><h3>${g.c.n}</h3><div class="pc" data-v="${(g.now/g.y1900-1)*100}">0%</div><div class="yrs">${fmt(g.y1900)} el 1900 · ${fmt(g.now)} avui</div>
+  return `<div class="gc"><h3>${g.c.n}</h3><div class="pc" data-v="${(g.now/g.y1900-1)*100}">0%</div><div class="yrs">${fmt(g.y1900)} el 1900 · ${fmt(g.now)} el 2025</div>
     <svg class="w" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${dots}</svg>
     <svg width="${sw}" height="${sh+12}" viewBox="0 0 ${sw} ${sh+12}" aria-hidden="true"><line x1="${xs(1900)}" x2="${xs(1900)}" y1="0" y2="${sh}" stroke="${LINE}"/><path d="${line}" fill="none" stroke="${MUTED}" stroke-width="1.2"/><circle cx="${xs(1900)}" cy="${ys(g.y1900)}" r="2.4" fill="${MUTED}"/><circle cx="${xs(2025)}" cy="${ys(g.now)}" r="3" fill="${RED}"/><text class="ax" x="${xs(1900)}" y="${sh+11}" text-anchor="middle">1900</text><text class="ax" x="${sw-2}" y="${sh+11}" text-anchor="end">2025</text></svg></div>`;
 }).join('');
@@ -509,15 +509,15 @@ onView($('#cvA'),()=>{ const t0=performance.now(), dur=RM?0:1600; const st=now=>
 function pr(p,n){ const rules=[["El ","del ","al "],["Els ","dels ","als "],["La ","de la ","a la "],["Les ","de les ","a les "],["L'","de l'","a l'"]];
   for(const [a,d,t] of rules) if(n.startsWith(a)) return (p==='de'?d:t)+n.slice(a.length);
   return p==='de' ? (/^[AEIOUÀÈÉÍÒÓÚH]/.test(n)?"d'"+n:'de '+n) : 'a '+n; }
-const fitTxt=k=> k>=1 ? fmt(k,k<10?1:0)+' km²' : (k>=.01 ? fmt(k*100,1)+' hectàrees' : fmt(k*1e6)+' m²');
-const space=m=>{ const m2=1e6/m.d; return m2<10000?`${fmt(m2)} m²`:`${fmt(m2/1e4,1)} hectàrees (uns ${fmt(m2/7140)} camps de futbol)`; };
+const space=m=>{ const m2=1e6/m.d; return m2<10000?`${fmt(m2)} m²`:`${fmt(m2/1e4,1)} ha`; };
+
 function drawKm(){
   paintKm($('#cvA'),kmA); paintKm($('#cvB'),kmB);
   const dh=m=>`${fmt(m.d,m.d<10?2:(m.d<100?1:0))}<small>persones per km² ${pr('a',m.n)}</small>`;
   $('#dA').innerHTML=dh(kmA); $('#dB').innerHTML=dh(kmB);
   if(kmA===kmB){ $('#kmText').innerHTML='<span class="m">Tria dos municipis diferents.</span>'; return; }
-  const [hi,lo]=kmA.d>=kmB.d?[kmA,kmB]:[kmB,kmA]; const r=hi.d/lo.d; const fit=lo.p/hi.d;
-  $('#kmText').innerHTML=`Per cada persona que viu en un km² <b>${pr('de',lo.n)}</b>, n’hi ha <b>${fmt(r,r<10?1:0)}</b> ${pr('a',hi.n)}.<br><span class="m">Si es repartís el sòl, a cada habitant ${pr('de',hi.n)} li tocarien ${space(hi)}; a cada habitant ${pr('de',lo.n)}, ${space(lo)}. Tota la gent ${pr('de',lo.n)} cabria en ${fitTxt(fit)} ${pr('de',hi.n)}.</span>`;
+  const [hi,lo]=kmA.d>=kmB.d?[kmA,kmB]:[kmB,kmA]; const r=hi.d/lo.d;
+  $('#kmText').innerHTML=`La densitat ${pr('de',hi.n)} és <b>${fmt(r,r<10?2:0)} vegades</b> la ${pr('de',lo.n)}.<br><span class="m">Per habitant hi ha ${space(hi)} de terme municipal ${pr('a',hi.n)} i ${space(lo)} ${pr('a',lo.n)}.</span>`;
 }
 ['A','B'].forEach(k=>$('#k'+k).addEventListener('change',e=>{ const m=byName.get(e.target.value.trim().toLowerCase()); if(m){ if(k==='A') kmA=m; else kmB=m; drawKm(); } }));
 
@@ -539,7 +539,7 @@ const sx=new Float32Array(NC),sy=new Float32Array(NC),tx=new Float32Array(NC),ty
   let k=0; for(let c=5;c>=0;c--) byCat[c].forEach(cid=>{ tx[cid]=k%GC; ty[cid]=Math.floor(k/GC); k++; });
   for(let i=0;i<NC;i++) dl[i]=rr()*.35; })();
 let gT=0,gTo=0,gMode='all',gRaf=0;
-const GTXT={all:`${fmt(NC-CN[0])} cel·les habitades i ${fmt(CN[0])} de buides.`, empty:`${fmt(CN[0])} cel·les sense ningú: el ${pct(CN[0]/NC)} de les cel·les.`,
+const GTXT={all:`${fmt(NC-CN[0])} cel·les habitades i ${fmt(CN[0])} de buides.`, empty:`${fmt(CN[0])} cel·les sense residents: el ${pct(CN[0]/NC)} de les cel·les.`,
   most:`Les ${fmt(CN[2]+CN[3]+CN[4]+CN[5])} cel·les amb 100 habitants o més, el ${pct((CN[2]+CN[3]+CN[4]+CN[5])/NC)} de les cel·les, apleguen el 98,5% de la població.`,
   half:`Només ${fmt(CN[4]+CN[5])} cel·les, el ${pct((CN[4]+CN[5])/NC)} de les cel·les, apleguen el 50,6% de la població.`};
 const gSt=c=>{ if(gMode==='all') return [GCOL[c],1]; if(gMode==='empty') return c===0?[R[3],1]:[GCOL[c],.14];
@@ -580,8 +580,8 @@ const at=(k,x)=>{ const i=Math.max(0,Math.min(XS.length-1,Math.round((x-1)/.05))
 // Població a partir de la qual la meitat dels municipis tenen el servei.
 const half=k=>Math.pow(10,-FIT[k].a/FIT[k].b);
 const u1000=MUN.filter(m=>m.p<1000);
-$('#svTitle').textContent='Com varia la presència de serveis amb la mida del municipi';
-$('#svLede').textContent=`El model estima una probabilitat del 50% de tenir farmàcia al voltant de ${fmt(Math.round(half('farmacia')/100)*100)} habitants, un centre amb ESO al voltant de ${fmt(Math.round(half('eso')/500)*500)} i cinema al voltant de ${fmt(Math.round(half('cinema')/5000)*5000)}. El ${pct(u1000.length/947,0)} dels municipis no arriba als 1.000 habitants. Mou el control o busca el teu municipi.`;
+$('#svTitle').textContent='Quins serveis és probable trobar en un municipi de la teva mida?';
+$('#svLede').textContent=`A Catalunya, ${fmt(u1000.length)} municipis (${pct(u1000.length/MUN.length,0)}) tenen menys de 1.000 habitants. Segons el model, la probabilitat de tenir farmàcia arriba al 50% cap als ${fmt(Math.round(half('farmacia')/100)*100)} habitants. Per a un centre amb ESO, això passa cap als ${fmt(Math.round(half('eso')/500)*500)} habitants i, per a un cinema, cap als ${fmt(Math.round(half('cinema')/5000)*5000)}.`;
 let svX=3, svM=null;
 function drawLad(){
   const svg=d3.select('#svLad'); const Wd=Math.min(svg.node().parentNode.clientWidth,646), Hd=Math.round(Math.max(300,Math.min(400,Wd*.62))), m={l:36,r:Wd<500?8:96,t:14,b:34};
@@ -617,18 +617,18 @@ function updLad(){
   let html;
   if(svM){ const m=svM;
     html=`<div class="hd"><b>${m.n}</b> <span class="m">· ${m.com} · ${fmt(m.p)} habitants</span></div>`+SVS.map(([k,l])=>{ const y1=has(k,m), dk=SV.d[k]&&SV.d[k][m.i];
-      const extra = y1 ? (SV.n[k][m.i]>1?`${fmt(SV.n[k][m.i])} al municipi`:'al municipi') : (k==='hospital' ? `dispositiu d’urgències a ${fmt(SV.min[m.i])} min segons el model` : (dk?`el més proper, a ${fmt(dk,1)} km`:'no consta al municipi'));
+      const extra = y1 ? (SV.n[k][m.i]>1?`${fmt(SV.n[k][m.i])} al municipi`:'al municipi') : (k==='hospital' ? `urgències a ${fmt(SV.min[m.i])} min segons el model` : (dk?`a ${fmt(dk,1)} km en línia recta`:'no consta al municipi'));
       return `<div class="it"><i style="background:${y1?RED:'transparent'}"></i><span><b>${SVS.findIndex(d=>d[0]===k)+1}. ${l}</b><small>${extra}</small></span></div>`; }).join('');
   } else {
     html=`<div class="hd">Probabilitat estimada per a un municipi d’uns <b>${$('#svNout').textContent} habitants</b></div>`+SVS.map(([k,l])=>{ const v=at(k,svX);
       return `<div class="it"><i style="background:${rgba(RED,v)}"></i><span><b>${SVS.findIndex(d=>d[0]===k)+1}. ${l}</b><small>${pct(v,0)}</small></span></div>`; }).join('')+
-      `<div class="hd" style="margin:.5rem 0 0;font-size:13px;color:var(--muted)">${fmt(smaller.length)} municipis són més petits: el ${pct(d3.sum(smaller,m=>m.a)/TA,0)} del territori i el ${pct(d3.sum(smaller,m=>m.p)/TP)} de la gent.</div>`;
+      `<div class="hd" style="margin:.5rem 0 0;font-size:13px;color:var(--muted)">${fmt(smaller.length)} municipis tenen menys habitants. Representen un ${pct(d3.sum(smaller,m=>m.a)/TA)} del territori i un ${pct(d3.sum(smaller,m=>m.p)/TP)} de la població.</div>`;
   }
   $('#svCard').innerHTML=html;
 }
 $('#svN').addEventListener('input',e=>{ svX=+e.target.value; svM=null; $('#svQ').value=''; updLad(); });
 $('#svQ').addEventListener('change',e=>{ const m=byName.get(e.target.value.trim().toLowerCase()); if(!m) return; svM=m; svX=Math.log10(Math.max(m.p,10)); $('#svN').value=svX; updLad(); });
-$('#svNote').textContent='Regressió logística de presència segons població, ajustada amb els 947 municipis; no determina un mínim necessari ni mesura capacitat o accessibilitat. Números: 50% o 75%; ratlletes: municipis. Centres docents autoritzats 2025/26 (inclou aules hospitalàries); farmàcies i hospitals SISCAT, 2026; biblioteques i cinemes, 2025; esport, dades 2024; estacions Renfe/FGC, sense metro. Hospitals SISCAT: titularitats públiques i privades d’utilització pública. Distàncies externes en línia recta des del punt municipal de referència (ajuntament o centroide); si el servei consta dins el municipi, s’hi assigna zero.';
+$('#svNote').textContent='Estimem les corbes amb una regressió logística a partir dels 947 municipis. Els números identifiquen els serveis de la llista i se situen al 50% o al 75% per facilitar la lectura. Cada ratlleta representa un municipi. Centres docents autoritzats 2025/26 (inclou aules hospitalàries); farmàcies i hospitals SISCAT, 2026; biblioteques i cinemes, 2025; esport, dades 2024; estacions Renfe/FGC, sense metro. Hospitals SISCAT: titularitats públiques i privades d’utilització pública. Distàncies externes en línia recta des del punt municipal de referència (ajuntament o centroide); si el servei consta dins el municipi, s’hi assigna zero.';
 
 /* --- 14b. Temps fins a urgències --- */
 let hoT=30, hoShown=false;
@@ -636,28 +636,28 @@ const HB=[10,20,30,45,60], HC=[R[0],R[1],R[3],R[4],R[5],R[7]];
 const hcls=v=>{ for(let i=0;i<HB.length;i++) if(v<HB[i]) return i; return HB.length; };
 const hoFill=m=>{ const v=SV.min[m.i]; return v>hoT ? HC[hcls(v)] : LAND; };
 const over=t=>MUN.filter(m=>SV.min[m.i]>t);
-{ const o=over(30); $('#hoTitle').textContent=`${fmt(Math.round(d3.sum(o,m=>m.p)/1000)*1000)} habitants en municipis amb més de mitja hora modelitzada fins a urgències`; }
+{ const o=over(30); $('#hoTitle').textContent=`${fmt(Math.round(d3.sum(o,m=>m.p)/1000)*1000)} persones viuen en municipis on el trajecte estimat fins a urgències supera la mitja hora`; }
 const hSvg2=baseMap('#mHosp');
 const hoRead=()=>{ const o=over(hoT), p=d3.sum(o,m=>m.p);
-  return `<b>${fmt(p)} habitants</b> (${pct(p/TP)}) viuen en ${fmt(o.length)} municipis amb un temps modelitzat superior a ${hoT} minuts. Ocupen el <b>${pct(d3.sum(o,m=>m.a)/TA,0)}</b> del territori. <span class="m">Toca un municipi.</span>`; };
+  return `<b>${fmt(p)} habitants</b> (${pct(p/TP)}) viuen en ${fmt(o.length)} municipis amb un temps estimat superior a ${hoT} minuts. Ocupen el <b>${pct(d3.sum(o,m=>m.a)/TA,0)}</b> del territori. <span class="m">Toca un municipi.</span>`; };
 const hoL=muniLayer(hSvg2,()=>LAND,m=>{ const h=MUN[SV.hosp[m.i]];
-  $('#rHosp').innerHTML=`<b>${m.n}</b> <span class="m">${m.com}</span><br><span class="num">${fmt(SV.min[m.i])} minuts modelitzats en cotxe (${fmt(SV.km[m.i])} km) fins al dispositiu ${h===m?'del mateix municipi':pr('de',h.n)}.</span>`; },()=>{ $('#rHosp').innerHTML=hoRead(); });
+  $('#rHosp').innerHTML=`<b>${m.n}</b> <span class="m">${m.com}</span><br><span class="num">${fmt(SV.min[m.i])} minuts estimats en cotxe (${fmt(SV.km[m.i])} km) fins al centre ${h===m?'del mateix municipi':pr('de',h.n)}.</span>`; },()=>{ $('#rHosp').innerHTML=hoRead(); });
 meshLayer(hSvg2,'mesh',COMMESH); meshLayer(hSvg2,'outline',OUTLINE);
 const hosDots=hSvg2.append('g').style('pointer-events','none').selectAll('circle').data(SV.hospitals).join('circle').attr('transform',d=>`translate(${proj([d[0],d[1]])})`).attr('r',0).attr('fill',INK).attr('stroke',BG).attr('stroke-width',1.5).style('vector-effect','non-scaling-stroke');
 function hoPaint(){ $('#hoTout').textContent=hoT+'′'; if(hoShown) paint(hoL.ps,hoFill); $('#rHosp').innerHTML=hoRead(); }
 $('#hoT').addEventListener('input',e=>{ hoT=+e.target.value; hoL.clear(); hoPaint(); });
-$('#legHosp').innerHTML=HC.map((c,i)=>`<div><i style="background:${c}"></i><span>${i?HB[i-1]+'′':''}</span></div>`).join('')+'<span style="font-size:11px;color:var(--muted);align-self:flex-end;margin-left:.5rem;white-space:nowrap">minuts · ● hospital</span>';
+$('#legHosp').innerHTML=HC.map((c,i)=>`<div><i style="background:${c}"></i><span>${i?HB[i-1]+'′':''}</span></div>`).join('')+'<span style="font-size:11px;color:var(--muted);align-self:flex-end;margin-left:.5rem;white-space:nowrap">minuts · ● centre amb urgències</span>';
 hoPaint();
 onView($('#mHosp'),()=>{ hoShown=true; revealFill(hoL.ps,hoFill); hosDots.transition().delay((d,i)=>RM?0:600+i*20).duration(RM?0:400).attr('r',3.2*W/Math.max(300,$('#mHosp').clientWidth)); });
 { const cw={}; MUN.forEach(m=>{ (cw[m.com]=cw[m.com]||[0,0]); cw[m.com][0]+=SV.min[m.i]*m.p; cw[m.com][1]+=m.p; }); const cm=Object.entries(cw).map(([c,[a,p]])=>[c,a/p]).sort((a,b)=>b[1]-a[1]);
-  $('#hoNote').textContent=`Mitjana de temps municipals, ponderada per població: ${fmt(cw['Barcelonès'][0]/cw['Barcelonès'][1],0)} minuts al Barcelonès i ${fmt(cm[0][1],0)} ${de(byC[cm[0][0]])}. Destinacions: registre hospitalari SISCAT amb menció d’urgències 24 h; inclou CUAP i urgències pediàtriques o especialitzades, no sempre urgències generals d’adults. Exclou centres aliens al SISCAT i de fora de Catalunya. OSRM/OSM sense trànsit: mínim entre un punt municipal i vuit punts de prova a 700 m, ajustats a carretera. No inclou el trajecte fins al punt triat ni mesura el temps de cada domicili.`; }
+  $('#hoNote').textContent=`Si ponderem els temps pel nombre d’habitants de cada municipi, la mitjana al Barcelonès és de ${fmt(cw['Barcelonès'][0]/cw['Barcelonès'][1],0)} minuts. La mitjana més alta és la ${de(byC[cm[0][0]])}, amb ${fmt(cm[0][1],0)} minuts. Amb OSRM i OpenStreetMap calculem el temps des de nou punts de sortida i triem el trajecte més ràpid. Un punt és la referència municipal i els altres vuit són a 700 metres al voltant seu. El càlcul exclou el trajecte fins al punt de sortida, el trànsit i els centres de fora de Catalunya o de fora de la xarxa pública (SISCAT).`; }
 
 /* --- 14c. Universitat --- */
 const UNI=Object.fromEntries(SV.uni.filter(d=>byC[d[0]])), UT=d3.sum(Object.values(UNI));
 const uniOutside=d3.sum(SV.uni.filter(d=>!byC[d[0]]),d=>d[1]);
 const UC=C.map(c=>({c, p:c.p/CTP, u:(UNI[c.n]||0)/UT})).filter(d=>d.p>=.012||d.u>=.01).sort((a,b)=>b.u-a.u);
 const rest={c:{n:'Resta de comarques',s:'Resta'}, p:1-d3.sum(UC,d=>d.p), u:1-d3.sum(UC,d=>d.u)};
-{ const bv=(UNI['Barcelonès']+UNI['Vallès Occidental'])/UT; $('#unTitle').textContent=`El ${pct(bv,0)} de la matrícula correspon a centres del Barcelonès o del Vallès Occidental`; }
+{ const bv=(UNI['Barcelonès']+UNI['Vallès Occidental'])/UT; $('#unTitle').textContent=`El ${pct(bv,0)} de les matrícules corresponen a centres del Barcelonès o del Vallès Occidental`; }
 let uniSel='Baix Llobregat', uniShown=false;
 function drawUni(){
   const svg=d3.select('#uni'); const Wd=Math.min(svg.node().parentNode.clientWidth,560), Hd=Math.round(Math.max(360,Math.min(480,Wd*.85))), m={l:Wd<440?110:128,r:Wd<440?110:128,t:28,b:12};
@@ -682,9 +682,9 @@ function drawUni(){
 function updUni(){
   d3.selectAll('#uni g.un').attr('opacity',d=>d.c.n===uniSel?1:.35); d3.selectAll('#uni .ul').attr('font-weight',function(){ return this.dataset.n===uniSel?600:null; }).style('fill',function(){ return this.dataset.n===uniSel?INK:null; });
   const d=[...UC,rest].find(v=>v.c.n===uniSel); if(!d) return; const nm=d.c.art!==undefined?cap(withArt(d.c)):d.c.n;
-  $('#rUni').innerHTML=`<b>${nm}</b>: el ${pct(d.p)} de la població i el ${pct(d.u)} de la matrícula${d.u>d.p?`, ${fmt(d.u/d.p,1)} vegades la seva quota de població.`:d.u<d.p/5?`: una quota de matrícula ${fmt(Math.round(d.p/Math.max(d.u,.0001)))} vegades inferior a la quota de població.`:'.'}`;
+  $('#rUni').innerHTML=`<b>${nm}</b> · ${pct(d.p)} de la població i ${pct(d.u)} de les matrícules. Diferència: ${d.u>d.p?'+':''}${fmt((d.u-d.p)*100,2)} punts percentuals.`;
 }
-$('#unNote').textContent=`Matrícula de grau, màster i doctorat en universitats públiques i privades, any acadèmic identificat a la font com ${SV.uniCurs}: ${fmt(UT)} matrícules en centres de Catalunya. Exclou la UOC i ${fmt(uniOutside)} matrícules fora de Catalunya. Se sumen només subtotals, que inclouen els casos protegits per secret estadístic. Es mostren comarques i Aran amb almenys l’1,2% de la població o l’1% de la matrícula; la resta s’agrupa. Eix vertical amb escala d’arrel quadrada.`;
+$('#unNote').textContent=`El curs identificat com a ${SV.uniCurs} a la font suma ${fmt(UT)} matrícules de grau, màster i doctorat en centres públics i privats de Catalunya. Excloem la UOC i ${fmt(uniOutside)} matrícules de fora de Catalunya. Els subtotals inclouen els casos protegits per secret estadístic. Agrupem a «Resta» els territoris amb menys de l’1,2% de la població i menys de l’1% de les matrícules. L’escala d’arrel quadrada amplia les diferències entre percentatges petits.`;
 
 /* --- 14d. Per habitant o per km² --- */
 const PKS=[['farmacia','Farmàcies'],['primaria','Centres amb primària'],['biblioteca_publica','Biblioteques'],['esport_installacio','Instal·lacions esportives'],['estacio_tren','Estacions de tren']];

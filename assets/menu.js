@@ -14,12 +14,12 @@ const G={
   nus:'<path d="M3 7c6 0 6 10 12 10s6-6 6-6" fill="none" stroke="var(--r2)" stroke-width="2.2" stroke-linecap="round"/><path d="M3 17c6 0 6-10 12-10s6 6 6 6" fill="none" stroke="var(--red)" stroke-width="2.2" stroke-linecap="round"/><path d="M3 12h18" stroke="var(--r6)" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.6" fill="var(--r6)"/>'
 };
 const ART=[
-  {p:'',g:'terra',t:'Terra i gent',s:'On vivim',d:'947 municipis i el desequilibri entre Barcelona i el territori.'},
+  {p:'',g:'terra',t:'Terra i gent',s:'On vivim',d:'Com es reparteix la població entre els 947 municipis de Catalunya.'},
   {p:'diners/',g:'diners',t:'Diners de paper',s:'Diners',d:'Inflació, creació de diners i la fi del patró or.'},
-  {p:'or/',g:'or',t:'Mesurat en or',s:'Or',d:'El preu de tot, si no comptéssim en euros.'},
+  {p:'or/',g:'or',t:'Mesurat en or',s:'Or',d:'Què valen un sou i un pis si els mesurem en or?'},
   {p:'habitatge/',g:'casa',t:'La casa',s:'Casa',d:'Quants metres quadrats compra un any de sou.'},
-  {p:'estrategia/',g:'anys',t:'Deu anys',s:'Deu anys',d:'Què faig amb el que guanyo: un pla adaptat al teu sou.'},
-  {p:'nus/',g:'nus',t:'El nus',s:'El nus',d:'Tots els fils que han encarit l’habitatge, lligats.',nou:true}
+  {p:'estrategia/',g:'anys',t:'Deu anys',s:'Deu anys',d:'Simula com evolucionen els teus estalvis i els teus ingressos.'},
+  {p:'nus/',g:'nus',t:'El nus',s:'El nus',d:'Com influeixen el crèdit, la construcció i el lloguer en l’accés a l’habitatge.',nou:true}
 ];
 const url=a=>new URL(a.p,ROOT).pathname;
 const cur=ART.findIndex(a=>url(a)===here);

@@ -65,8 +65,8 @@ const cSvg=d3.select('#coins');
 const coinVal=(b,k)=>100*ipc(b)/ipc(k);
 function h1(){
   const v=coinVal('2002M01',LAST);
-  $('#h1').textContent=`100 € guardats el 2002 avui compren el que llavors en compraven ${fmt(v)}.`;
-  $('#lead').textContent=`És la inflació acumulada a Catalunya des que va arribar l’euro: els preus s’han multiplicat per ${fmt(ipc(LAST)/ipc('2002M01'),2)}. Ningú no t’ha pres el bitllet. Amb l’augment acumulat dels preus, compra menys. Tria des de quan comptes.`;
+  $('#h1').textContent=`Què pots comprar amb els 100 € que vas guardar el 2002?`;
+  $('#lead').textContent=`A Catalunya, els preus de consum s’han multiplicat per ${fmt(ipc(LAST)/ipc('2002M01'),2)} des del gener del 2002. Si havies guardat 100 € sense interessos, ${elMes(kParse(LAST)[1])} del ${kParse(LAST)[0]} podies comprar el que aleshores costava ${fmt(v)} €.`;
 }
 function drawCoins(){
   const [W]=sizeOf(cSvg,420,1,0,9999); const n=10, gap=W/n, r=gap*.4;
@@ -102,9 +102,9 @@ $('#coinNote').textContent=`IPC de Catalunya (INE) des del 1978; abans, IPC d’
 
 /* =========== 2. PREUS DELS EUA, 1800–2025 =========== */
 const US=D.usCpi, USL=US[US.length-1], usAt=y=>US.find(d=>d[0]===y)[1];
-$('#usTitle').textContent=`Als Estats Units, els preus van trigar 171 anys a multiplicar-se per ${fmt(usAt(1971)/usAt(1800),1)}. Des del 1971, s’han multiplicat per ${fmt(USL[1]/usAt(1971),0)}.`;
+$('#usTitle').textContent=`Com han canviat els preus als Estats Units des del 1800?`;
 let usScale='lin';
-const US0=`<span class="m">Toca el gràfic.</span> El 1913, quan va néixer la Reserva Federal, els preus eren <b>més baixos</b> que el 1800. Des d’aleshores, el dòlar ha perdut el ${pct(1-usAt(1913)/USL[1],1)} del seu poder de compra.`;
+const US0=`Entre el 1800 i el 1971, els preus es van multiplicar per <b>${fmt(usAt(1971)/usAt(1800),1)}</b>. Entre el 1971 i el ${USL[0]}, per <b>${fmt(USL[1]/usAt(1971),1)}</b>.`;
 function drawUs(){
   const svg=d3.select('#us'); const [W,H]=sizeOf(svg,697,.62,300,440); const t=22,b=24;
   const x=d3.scaleLinear().domain([1800,USL[0]]).range([0,W]);
@@ -158,8 +158,8 @@ $$('[data-gc]').forEach(b=>b.addEventListener('click',()=>{ gCur=b.dataset.gc; $
 
 /* --- 3b. Una unça en pessetes --- */
 const OZ71=35*70/PTA, OZN=goldEur(GL), OZK=OZN/OZ71, OZREAL=OZK/(ipc(GL)/ipc('1971M08'));
-$('#ozTitle').textContent=`L’agost del 1971, la paritat oficial de l’or equivalia a ${fmt(35*70)} pessetes. ${cap(kLabel(GL))}: ${fmt(OZN)} € al mercat.`;
-$('#ozLede').textContent=`La paritat era de 70 pessetes per dòlar des del 1967: 35 $ × 70 = ${fmt(35*70)} pessetes, ${fmt(OZ71,2)} € equivalents. Això no era el preu d’una compra privada: el mercat de l’or ja cotitzava per sobre de la paritat oficial. Cada quadrat representa aquella paritat; per arribar al preu de mercat de ${kLabel(GL)} en calen ${fmt(Math.round(OZK))}.`;
+$('#ozTitle').textContent=`Quant valia una unça d’or en pessetes?`;
+$('#ozLede').textContent=`L’agost del 1971, el Tresor dels Estats Units fixava el valor d’una unça en 35 dòlars. Al canvi oficial de 70 pessetes per dòlar, això equivalia a ${fmt(35*70)} pessetes, uns ${fmt(OZ71,2)} €. Al mercat, una unça ja costava uns ${fmt(G.at("1971M08"))} dòlars.`;
 function drawOz(){
   const svg=d3.select('#oz'); const W=pw(svg,646); const n=Math.round(OZK);
   const cols=W<500?16:24, s=W/cols, rows=Math.ceil(n/cols), H=rows*s;
@@ -167,12 +167,12 @@ function drawOz(){
   const r=svg.selectAll('rect').data(d3.range(n)).join('rect').attr('x',i=>(i%cols)*s+1).attr('y',i=>Math.floor(i/cols)*s+1).attr('width',s-2).attr('height',s-2).attr('rx',1.5)
     .attr('fill',i=>i===0?R[7]:R[3]).attr('opacity',shown.oz?1:0);
   svg.node()._rv=()=>r.transition().delay(i=>RM?0:i*9).duration(300).attr('opacity',1);
-  $('#rOz').innerHTML=`<b>${fmt(OZK,0)} vegades la paritat oficial de l’agost del 1971, en euros equivalents.</b> Descomptant la inflació d’aquests anys (×${fmt(ipc(GL)/ipc('1971M08'),1)}), el preu de mercat actual és ${fmt(OZREAL,1)} vegades aquella paritat en termes reals. La comparació combina una paritat legal inicial amb un preu de mercat final.`;
+  $('#rOz').innerHTML=`<b>${cap(kLabel(GL))}</b> · Una unça costava ${fmt(OZN)} € al mercat, ${fmt(OZK)} vegades el valor oficial del 1971. En aquest període, els preus de consum es van multiplicar per ${fmt(ipc(GL)/ipc('1971M08'),1)}. Descomptada la inflació, la relació és de ${fmt(OZREAL,1)} a 1.`;
 }
 
 /* =========== 4. DE CADA 100 EUROS =========== */
 const M3=D.m3, M3L=M3[M3.length-1], CASH=M3L[2]/M3L[1];
-$('#cashTitle').textContent=`De cada 100 euros de M3 de la zona euro, només ${fmt(Math.round(CASH*100))} són bitllets i monedes`;
+$('#cashTitle').textContent=`De cada 100 euros de la zona euro, uns ${fmt(CASH*100)} són bitllets i monedes`;
 function drawWaffle(){
   const svg=d3.select('#waffle'); const W=pw(svg,360), s=W/10;
   svg.attr('viewBox',`0 0 ${W} ${W}`).attr('width',W).attr('height',W); svg.selectAll('*').remove();
@@ -182,7 +182,7 @@ function drawWaffle(){
   svg.node()._rv=()=>r.transition().delay(i=>RM?0:(i>=100-nc?900+(i-100+nc)*70:i*6)).duration(400).attr('fill',i=>i>=100-nc?RED:R[1]);
 }
 const m399=M3.find(d=>d[0]==='1999-01');
-$('#m3Title').textContent=`Des que va néixer l’euro, la quantitat de diners s’ha multiplicat per ${fmt(M3L[1]/m399[1],1)}`;
+$('#m3Title').textContent=`Entre el gener del 1999 i ${elMes(kParse(M3L[0])[1])} del ${kParse(M3L[0])[0]}, el conjunt de diners de la zona euro (M3) s’ha multiplicat per ${fmt(M3L[1]/m399[1],1)}`;
 function drawM3(){
   const svg=d3.select('#m3'); const [W,H]=sizeOf(svg,697,.58,290,420); const t=22,b=24;
   const pts=M3.map(d=>[+d[0].slice(0,4)+(+d[0].slice(5)-.5)/12,d[1],d[2],d[0]]);
@@ -209,13 +209,13 @@ function drawM3(){
 /* =========== 5. BANCS CENTRALS =========== */
 const EB=D.ecbBal.map(d=>[+d[0].slice(0,4)+(+d[0].slice(5)-.5)/12,d[1],d[0]]), FB=D.fedBal.map(d=>[+d[0].slice(0,4)+(+d[0].slice(5)-.5)/12,d[1],d[0]]);
 const ebAt=k=>EB.find(d=>d[2]===k), ebMax=EB.reduce((a,b)=>b[1]>a[1]?b:a), fbMax=FB.reduce((a,b)=>b[1]>a[1]?b:a);
-$('#cbTitle').textContent=`El balanç de l’Eurosistema es va multiplicar per ${fmt(ebMax[1]/ebAt('2007-06')[1],1)} entre el 2007 i el 2022`;
+$('#cbTitle').textContent=`Del juny del 2007 al màxim del ${ebMax[2].slice(0,4)}, els actius de l’Eurosistema es van multiplicar per ${fmt(ebMax[1]/ebAt("2007-06")[1],1)}`;
 function drawCb(){
   const svg=d3.select('#cb'); const [W,H]=sizeOf(svg,697,.58,290,420); const t=22,b=24;
   const x=d3.scaleLinear().domain([1999,EB[EB.length-1][0]]).range([0,W]); const y=d3.scaleLinear().domain([0,10000]).range([H-b,t]);
   yGrid(svg,y,0,W,[0,2500,5000,7500,10000],v=>v?fmt(v/1000,1)+(v===10000?' bilions € / $':''):'0');
   xAxis(svg,x,H-b,W<500?[2000,2010,2020]:[2000,2005,2010,2015,2020,2025]);
-  ann(svg,x,t,H-b,2008.7,'2008\nLehman'); ann(svg,x,t+(W<500?30:0),H-b,2015.2,W<500?'2015\nQE':'2015\nQE del BCE'); ann(svg,x,t,H-b,2020.2,'2020\nCovid');
+  ann(svg,x,t,H-b,2008.7,'2008\nLehman'); ann(svg,x,t+(W<500?30:0),H-b,2015.2,'2015\nCompres\ndel BCE'); ann(svg,x,t,H-b,2020.2,'2020\nCovid');
   const ln=d3.line().x(d=>x(d[0])).y(d=>y(d[1]));
   const pF=svg.append('path').attr('class','line').attr('d',ln(FB)).attr('stroke',INK);
   const pE=svg.append('path').attr('class','line').attr('d',ln(EB)).attr('stroke',RED).attr('stroke-width',2.6);
@@ -238,16 +238,16 @@ const habY=y=>{ const a=habQ.get(y); return a&&a.length===4?d3.mean(a):null; };
 const salY=new Map(D.sal.map(r=>[r[0],r[1]]));
 const CAN=[
   {k:'or',n:'Or',c:R[7],f:yAvg(goldEur)},
-  {k:'m3',n:'Diners (M3)',c:R[5],f:yAvg(k=>m3Map.get(k))},
+  {k:'m3',n:'Diners',c:R[5],f:yAvg(k=>m3Map.get(k))},
   {k:'hab',n:'Habitatge',c:RED,f:habY},
   {k:'ipc',n:'Preus',c:MUTED,f:ipcYear},
   {k:'sal',n:'Sou',c:INK,f:y=>salY.get(y)},
 ].map(s=>{ const b=s.f(2000); s.pts=YRS.map(y=>[y,s.f(y)/b]).filter(p=>!isNaN(p[1])); s.end=s.pts[s.pts.length-1]; return s; });
 const cBy=Object.fromEntries(CAN.map(s=>[s.k,s]));
-$('#canLede').textContent=`La idea de Richard Cantillon és que els efectes del diner nou depenen de qui el rep primer. És una hipòtesi sobre la transmissió i la distribució, però aquestes línies no demostren que els actius pugin abans que els sous ni atribueixen els canvis a una sola causa. Entre el 2000 i el 2025, l’or en euros s’ha multiplicat per ${fmt(cBy.or.end[1],1)}, el diner per ${fmt(cBy.m3.end[1],1)} i el preu de l’habitatge per ${fmt(cBy.hab.end[1],1)}. El sou, per ${fmt(cBy.sal.end[1],2)}.`;
+$('#canLede').textContent=`Entre el 2000 i el ${cBy.sal.end[0]}, els preus de consum a Catalunya es van multiplicar per ${fmt(cBy.ipc.end[1],2)} i el sou brut mitjà per ${fmt(cBy.sal.end[1],2)}. L’habitatge a la província de Barcelona es va encarir encara més. El valor taxat per metre quadrat es va multiplicar per ${fmt(cBy.hab.end[1],2)}.`;
 let canSel=null;
 function drawCan(){
-  const svg=d3.select('#can'); const [W,H]=sizeOf(svg,697,.62,320,460); const t=18,b=24,rp=W<500?88:112;
+  const svg=d3.select('#can'); const [W,H]=sizeOf(svg,697,.62,320,460); const t=18,b=24,rp=W<500?114:130;
   const x=d3.scaleLinear().domain([2000,2025]).range([0,W-rp]); const y=d3.scaleLog().base(2).domain([.8,16]).range([H-b,t]);
   yGrid(svg,y,0,W-rp,[1,2,4,8,16],v=>'×'+v);
   xAxis(svg,x,H-b,W<500?[2000,2010,2020]:[2000,2005,2010,2015,2020,2025]);
@@ -271,8 +271,8 @@ const SAL=D.sal.map(r=>({y:r[0],n:r[1],r:r[1]*ipcYear(2025)/ipcYear(r[0])}));
 const S0=SAL[0], SL=SAL[SAL.length-1], SMAX=SAL.reduce((a,b)=>b.r>a.r?b:a);
 let salMode='real';
 $('#salRealUnit').textContent='En euros de '+SL.y;
-$('#salTitle').textContent= SL.r<S0.r ? `El sou mitjà a Catalunya comprava el ${SL.y} menys que l’any ${S0.y}` : `El sou mitjà a Catalunya comprava el ${SL.y} gairebé el mateix que l’any ${S0.y}`;
-$('#salLede').textContent=`En euros de cada any, el sou brut mitjà ha passat de ${fmt(S0.n)} € el ${S0.y} a ${fmt(SL.n)} € el ${SL.y}. Sembla molt. Però en euros de ${SL.y}, el sou del ${S0.y} equivalia a ${fmt(Math.round(S0.r/10)*10)} €. ${SL.y-S0.y} anys després, el poder de compra és un ${pct(1-SL.r/S0.r,1)} més baix. El millor any va ser el ${SMAX.y}.`;
+$('#salTitle').textContent=`Com ha canviat el poder de compra del sou mitjà a Catalunya?`;
+$('#salLede').textContent=`El sou brut mitjà va passar de ${fmt(S0.n)} € anuals el ${S0.y} a ${fmt(SL.n)} € el ${SL.y}. Per comprar el mateix que amb el primer sou, el ${SL.y} haurien calgut ${fmt(S0.r)} €. El poder de compra del sou mitjà va arribar al màxim el ${SMAX.y}.`;
 function drawSal(){
   const svg=d3.select('#sal'); const [W,H]=sizeOf(svg,646,.6,280,400); const t=18,b=24;
   const x=d3.scaleLinear().domain([2000,2025]).range([10,W-10]); const y=d3.scaleLinear().domain([0,36000]).range([H-b,t]);
@@ -298,8 +298,8 @@ $$('[data-sal]').forEach(b=>b.addEventListener('click',()=>{ salMode=b.dataset.s
 /* =========== 8. ANYS DE SOU PER UN PIS =========== */
 const BR=YRS.map(y=>{ const p=habY(y), s=salY.get(y); return p&&s?{y,p:p*80,s,n:p*80/s}:null; }).filter(Boolean);
 const B0=BR[0], BL=BR[BR.length-1], BMAX=BR.reduce((a,b)=>b.n>a.n?b:a);
-$('#brTitle').textContent=`Un pis de 80 m² a la província de Barcelona equival a ${fmt(BL.n,1)} anys de sou brut sencer el ${BL.y}`;
-$('#brLede').textContent=`El ${B0.y} en calien ${fmt(B0.n,1)}. En plena bombolla, el ${BMAX.y}, ${fmt(BMAX.n,1)}. La ràtio va baixar després de la bombolla i ha augmentat entre el 2014 i el ${BL.y}, amb baixades intermèdies. El valor taxat d’aquests 80 m² ha passat de ${fmt(Math.round(B0.p/1000))}.000 € el ${B0.y} a ${fmt(Math.round(BL.p/1000))}.000 € el ${BL.y}. És una comparació de valor taxat i sou brut, no una mesura de l’esforç hipotecari real d’una llar.`;
+$('#brTitle').textContent=`El ${BL.y}, un pis de 80 m² a la província de Barcelona equivalia a ${fmt(BL.n,1)} anys de sou brut`;
+$('#brLede').textContent=`El ${B0.y}, el valor taxat d’un pis d’aquesta mida era d’uns ${fmt(Math.round(B0.p/1000)*1000)} €, l’equivalent a ${fmt(B0.n,1)} anys de sou. La proporció va arribar al màxim el ${BMAX.y}, quan calien ${fmt(BMAX.n,1)} anys de sou.`;
 function drawBricks(){
   const svg=d3.select('#bricks'); const [W,H]=sizeOf(svg,697,.55,280,400); const t=24,b=24;
   const x=d3.scaleBand().domain(BR.map(d=>d.y)).range([0,W]).padding(.18); const y=d3.scaleLinear().domain([0,11]).range([H-b,t]);
@@ -323,9 +323,9 @@ function drawBricks(){
 /* =========== 9. LLOGUER =========== */
 const RENT=D.rent.map(r=>({y:r[0],r:r[1],c:r[2],s:salY.get(r[0])})).filter(d=>d.s).map(d=>({...d,sh:d.r*12/d.s}));
 const RL=RENT[RENT.length-1], RMIN=RENT.reduce((a,b)=>b.sh<a.sh?b:a), RMAXS=RENT.reduce((a,b)=>b.sh>a.sh?b:a);
-$('#rentTitle').textContent=`El lloguer mitjà d’un contracte nou de Barcelona equival al ${pct(RL.sh,0)} del sou brut mitjà català el ${RL.y}`;
-$('#rentLede').textContent=`El ${RL.y}, un contracte nou de lloguer a Barcelona costava de mitjana ${fmt(Math.round(RL.r))} € al mes. El sou brut mitjà a Catalunya és de ${fmt(Math.round(RL.s/12))} € al mes, abans d’impostos i cotitzacions. Sobre el sou net, la proporció seria encara més alta. El ${RMIN.y}, el lloguer en suposava el ${pct(RMIN.sh,0)}. Eurostat defineix la sobrecàrrega com més del 40% de la renda disponible d’una llar destinat a tota la despesa d’habitatge, neta d’ajudes. Aquest gràfic compara lloguer i sou brut d’una persona: no calcula aquell indicador.`;
-$('#rentNote').textContent=`Lloguer: mitjana dels contractes nous amb fiança dipositada a l’Incasòl a la ciutat de Barcelona. Des del 2024 Barcelona és zona de mercat tensionat, amb preus regulats; el nombre de contractes registrats ha baixat de ${fmt(RENT.reduce((a,b)=>b.c>a.c?b:a).c)} (${RENT.reduce((a,b)=>b.c>a.c?b:a).y}) a ${fmt(RL.c)} (${RL.y}). La variació de contractes registrats no mesura el parc total de lloguer ni identifica l’efecte de la regulació. Sou: cost salarial mensual mitjà per treballador a Catalunya, anualitzat (INE), dividit per 12.`;
+$('#rentTitle').textContent=`El ${RL.y}, un lloguer nou a Barcelona equivalia al ${pct(RL.sh,0)} del sou brut mitjà català`;
+$('#rentLede').textContent=`A la ciutat de Barcelona, els nous contractes de lloguer del ${RL.y} tenien una renda mitjana de ${fmt(RL.r)} € mensuals. El sou brut mitjà a Catalunya era de ${fmt(RL.s/12)} € al mes. El pes del lloguer sobre el sou va tocar mínims el ${RMIN.y}, quan representava el ${pct(RMIN.sh,0)}.`;
+$('#rentNote').textContent=`Incasòl, contractes nous amb fiança dipositada a Barcelona. El ${RL.y} se’n van registrar ${fmt(RL.c)}. Els contractes que ja estaven vigents queden fora de la mitjana. INE, cost salarial mensual mitjà per treballador a Catalunya.`;
 function drawRent(){
   const svg=d3.select('#rent'); const [W,H]=sizeOf(svg,697,.5,260,360); const t=22,b=24;
   const x=d3.scaleBand().domain(RENT.map(d=>d.y)).range([0,W]).padding(.2); const y=d3.scaleLinear().domain([0,1]).range([H-b,t]);
@@ -349,9 +349,9 @@ function drawRent(){
 const EMN={FI:'Finlàndia',DK:'Dinamarca',SE:'Suècia',NL:'Països Baixos',FR:'França',DE:'Alemanya',EU27_2020:'Mitjana de la UE',PT:'Portugal',ES:'Espanya',IT:'Itàlia',EL:'Grècia',HR:'Croàcia'};
 const EM=Object.entries(D.eman).map(([g,a])=>({g,n:EMN[g]||g,v:a[a.length-1][1],y:a[a.length-1][0],a})).sort((a,b)=>a.v-b.v);
 const emES=D.eman.ES, emMin=emES.reduce((a,b)=>b[1]<a[1]?b:a);
-$('#emTitle').textContent=`I a Espanya els joves marxen de casa dels pares, de mitjana, als ${fmt(emES[emES.length-1][1],1).replace(',0','')} anys`;
-$('#emLede').textContent=`Segons l’API d’Eurostat per al ${emES[emES.length-1][0]}, són ${fmt(emES[emES.length-1][1]-D.eman.EU27_2020[D.eman.EU27_2020.length-1][1],1)} anys més tard que la mitjana europea i ${fmt(emES[emES.length-1][1]-EM[0].v,1)} més tard que a ${EM[0].n}. El ${emMin[0]} era als ${fmt(emMin[1],1)}.`;
-$('#emNote').innerHTML='Indicador aproximat basat en la convivència amb els pares a l’enquesta EU-LFS; no és un seguiment de l’edat de sortida de cada cohort. Es conserva la versió de l’API: per a Finlàndia el 2025, la <a href="https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260915-1">nota de premsa del 15 de setembre de 2026</a> dona una dècima més. La discrepància entre fonts oficials queda pendent de reconciliació.';
+$('#emTitle').textContent=`A Espanya, els joves deixen la llar familiar als ${fmt(emES.at(-1)[1],1).replace(",0","")} anys de mitjana`;
+$('#emLede').textContent=`El ${emES.at(-1)[0]}, els joves d’Espanya es van emancipar, de mitjana, ${fmt(emES.at(-1)[1]-D.eman.EU27_2020.at(-1)[1],1)} anys més tard que els del conjunt de la Unió Europea. A Espanya, l’edat mitjana més baixa de la sèrie es va registrar el ${emMin[0]}, amb ${fmt(emMin[1],1)} anys.`;
+$('#emNote').innerHTML='Per a Finlàndia, fem servir la dada del 2025 de la base de dades d’Eurostat. La <a href="https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20260915-1">nota de premsa del 15 de setembre de 2026</a> indica una dècima d’any més.';
 function drawEm(){
   const svg=d3.select('#em'); const W=pw(svg,560), rh=26, t=10, H=t+EM.length*rh+24, lw=W<420?108:128;
   svg.attr('viewBox',`0 0 ${W} ${H}`).attr('width',W).attr('height',H); svg.selectAll('*').remove();
@@ -373,15 +373,15 @@ function parseAmt(s){ const v=parseFloat(String(s).replace(/\./g,'').replace(','
 function calc(){
   const y=+$('#cY').value, amt=parseAmt($('#cAmt').value), pta=y<2002; $('#cYr').textContent=y; $('#cUnit').textContent=pta?'pessetes':'euros';
   const k=ipc(LAST)/ipcYear(y), eur=pta?amt/PTA:amt, today=eur*k;
-  $('#cOut').innerHTML=amt? `<span class="n">${fmt(today,today<100?2:0)} €</span><span class="t">${fmt(amt,amt%1?2:0)} ${pta?'pessetes':'euros'} del ${y}${pta?` (${fmt(eur,2)} €)`:''} equivalen a <b>${fmt(today,today<100?2:0)} €</b> ${deMes(kParse(LAST)[1])} de ${kParse(LAST)[0]}. Els preus s’han multiplicat per ${fmt(k,2)}.<br><span class="m">Guardats en un calaix, avui compren el que llavors compraven ${fmt(eur/k,eur/k<100?2:0)} €: han perdut el ${pct(1-1/k,0)} del seu valor.</span></span>` : '<span class="t m">Escriu una quantitat.</span>';
+  $('#cOut').innerHTML=amt? `<span class="n">${fmt(today,today<100?2:0)} €</span><span class="t">${fmt(amt,amt%1?2:0)} ${pta?'pessetes':'euros'} del ${y}${pta?` (${fmt(eur,2)} €)`:''} equivalen a <b>${fmt(today,today<100?2:0)} €</b> ${deMes(kParse(LAST)[1])} de ${kParse(LAST)[0]}. Els preus s’han multiplicat per ${fmt(k,2)}.<br><span class="m">Si haguessis guardat l’import inicial sense interessos, hauries perdut un ${pct(1-1/k,1)} de poder de compra.</span></span>` : '<span class="t m">Escriu una quantitat.</span>';
 }
-$('#cNote').textContent=`Mitjana de l’IPC de l’any triat comparada amb ${kLabel(LAST)}. IPC de Catalunya des del 1978 i d’Espanya abans (INE). 1 € = 166,386 pessetes.`;
+$('#cNote').textContent=`Comparem la mitjana de l’IPC de l’any triat amb l’índex ${deMes(kParse(LAST)[1])} del ${kParse(LAST)[0]}. IPC de Catalunya des del 1978 i d’Espanya abans (INE). 1 € = 166,386 pessetes.`;
 $('#cY').addEventListener('input',()=>{ const y=+$('#cY').value, a=$('#cAmt'); if(y>=2002 && /pessetes/.test($('#cUnit').textContent)){ a.value=fmt(Math.round(parseAmt(a.value)/PTA)); } else if(y<2002 && /euros/.test($('#cUnit').textContent)){ a.value=fmt(Math.round(parseAmt(a.value)*PTA/100)*100); } calc(); });
 $('#cAmt').addEventListener('input',calc);
 $('#cAmt').addEventListener('change',()=>{ const v=parseAmt($('#cAmt').value); if(v) $('#cAmt').value=fmt(v,v%1?2:0); calc(); });
 
 /* ---------- tancament ---------- */
-$('#close1').textContent=`Des del 2000, la quantitat de diners de la zona euro s’ha multiplicat per ${fmt(cBy.m3.end[1],1)}; el valor de l’habitatge a la província de Barcelona, per ${fmt(cBy.hab.end[1],1)}; els preus de consum a Catalunya, per ${fmt(cBy.ipc.end[1],2)}, i el sou mitjà, per ${fmt(cBy.sal.end[1],2)}. Cap d’aquestes xifres no surt a la nòmina, però totes es noten a final de mes.`;
+$('#close1').textContent=`Entre el 2000 i el ${SL.y}, el sou brut mitjà a Catalunya va perdre un ${pct(1-SL.r/S0.r,1)} de poder de compra segons l’IPC. En el mateix període, el valor taxat d’un pis de 80 m² a la província de Barcelona va passar d’equivaler a ${fmt(B0.n,1)} anys de sou a ${fmt(BL.n,1)}.`;
 
 /* ---------- boot ---------- */
 function layoutAll(){ drawCoins(); drawUs(); drawGold(); drawOz(); drawWaffle(); drawM3(); drawCb(); drawCan(); drawSal(); drawBricks(); drawRent(); drawEm(); }

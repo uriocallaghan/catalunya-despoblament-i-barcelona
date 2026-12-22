@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="On vivim a Catalunya: mapes i gràfics interactius dels 947 municipis sobre el desequilibri territorial i el despoblament. Dades oficials de l’Idescat.">
 <meta property="og:title" content="Terra i gent: on vivim a Catalunya">
-<meta property="og:description" content="Barcelona té tants habitants com 843 municipis catalans junts. Mapes interactius dels 947 municipis amb dades de l’Idescat.">
+<meta property="og:description" content="Barcelona té gairebé tants habitants com els 843 municipis menys poblats de Catalunya junts. Mapes interactius dels 947 municipis amb dades de l’Idescat.">
 <meta property="og:image" content="https://stats.uriocallaghan.com/assets/og.png">
 <meta property="og:url" content="https://stats.uriocallaghan.com/">
 <meta property="og:type" content="website">
@@ -30,6 +30,7 @@
   <header>
     <h1 id="h1"></h1>
     <p class="lead" id="lead"></p>
+    <p>Per fer la comparació, ordenem els municipis del que té menys habitants al que en té més. En sumem la població fins que supera la de la ciutat de Barcelona. Al mapa, els municipis que hem sumat apareixen en vermell clar i Barcelona, en vermell fosc.</p>
     <div class="seg" role="group" aria-label="Què vols veure">
       <button data-hero="both" aria-pressed="true">Tots dos</button>
       <button data-hero="bcn" aria-pressed="false">Barcelona</button>
@@ -40,7 +41,8 @@
   </header>
 
   <section>
-    <h2>947 municipis, pintats per la densitat de gent</h2>
+    <h2>Quanta gent hi ha per quilòmetre quadrat?</h2>
+    <p>Dividim el nombre d’habitants de cada municipi per la superfície de tot el terme, inclosos els camps i els boscos. Com més fosc és el vermell, més alta és la densitat mitjana.</p>
     <p id="densLede"></p>
     <input class="search" id="q" list="munlist" placeholder="Busca un municipi" autocomplete="off" aria-label="Busca un municipi">
     <datalist id="munlist"></datalist>
@@ -51,14 +53,16 @@
 
   <section>
     <h2>Cada punt representa aproximadament 500 persones</h2>
-    <p>Els punts es col·loquen a l’atzar dins del terme municipal: no són domicilis. El recompte s’arrodoneix probabilísticament; un espai sense punts no implica absència de població.</p>
+    <p>La densitat mitjana pot amagar la mida d’una ciutat. En aquest mapa comptem persones. Un municipi de 5.000 habitants hi aporta deu punts, tant si ocupa una vall sencera com si és un nucli compacte.</p>
+    <p>Els punts es reparteixen a l’atzar dins de cada municipi. Permeten veure com es concentra la població al litoral i al voltant de Barcelona, però la seva posició no indica on són les cases.</p>
     <canvas class="map" id="cDots" role="img" aria-label="Mapa il·lustratiu de punts: aproximadament 500 habitants per punt"></canvas>
     <p class="note" id="dotsNote"></p>
   </section>
 
   <section>
-    <h2>El mapa, si cada municipi ocupés tant com la seva gent</h2>
-    <p>Un cartograma continu: deformem Catalunya perquè la superfície de cada municipi sigui proporcional als seus habitants, sense trencar els límits entre veïns. Mou l’any per veure com s’ha anat inflant Barcelona des del 1857.</p>
+    <h2>Quina forma tindria Catalunya si la mida dels municipis depengués de la població?</h2>
+    <p>Al mapa geogràfic, Barcelona ocupa una petita franja de costa. Al cartograma, la ciutat s’eixampla fins a ocupar prop d’una cinquena part del dibuix, perquè hi viu aproximadament una de cada cinc persones de Catalunya.</p>
+    <p>Activa el cartograma i compara diferents anys. La mida de cada municipi indica el seu pes en la població catalana de cada moment. Un municipi pot perdre pes encara que guanyi habitants si la resta del país creix més de pressa.</p>
     <div class="seg" role="group" aria-label="Forma del mapa">
       <button data-dor="map" aria-pressed="true">Mapa</button>
       <button data-dor="cart" aria-pressed="false">Cartograma</button>
@@ -70,14 +74,16 @@
   </section>
 
   <section>
-    <h2>L’horitzó de Catalunya</h2>
-    <p>Cada pic s’aixeca sobre el centroide del municipi i té una alçada proporcional a la seva població. El país és pla amb una muntanya.</p>
+    <h2>Barcelona destaca fins i tot entre les grans ciutats</h2>
+    <p>Cada pic surt del centre geogràfic d’un municipi. L’alçada representa el nombre d’habitants. Si un municipi té el doble de població que un altre, el seu pic és el doble d’alt.</p>
+    <p>El pic de Barcelona és gairebé sis vegades més alt que el de l’Hospitalet de Llobregat, la segona ciutat més poblada. En canvi, l’Hospitalet té més habitants per quilòmetre quadrat perquè ocupa molta menys superfície.</p>
     <svg class="map" id="mSpk" role="img" aria-label="Mapa de pics de població per municipi"></svg>
   </section>
 
   <section>
     <h2 id="tramTitle"></h2>
-    <p>Els municipis agrupats per nombre d’habitants. Toca un tram per veure’l al mapa i comparar quants ajuntaments són, quanta terra ocupen i quanta gent hi viu.</p>
+    <p>Les tres barres agrupen els municipis segons quanta gent hi viu. A la primera, cada municipi compta igual. A la segona comptem quilòmetres quadrats i a la tercera, habitants.</p>
+    <p>Tria el tram de fins a 500 habitants. La franja que ocupa a la primera barra és molt més ampla que a la tercera. Això explica com pot haver-hi tants municipis petits i que, junts, representin una part tan reduïda de la població.</p>
     <div class="chips rv" id="tramChips" role="group" aria-label="Trams de població"></div>
     <div class="tri rv" id="tri"></div>
     <svg class="map" id="mTram" role="img" aria-label="Mapa dels municipis per tram de població"></svg>
@@ -86,7 +92,8 @@
 
   <section>
     <h2 id="lorTitle"></h2>
-    <p>Ordenem els 947 municipis del més dens al menys dens i anem sumant terra i gent. Si tothom visqués repartit igual, la corba seria la diagonal.</p>
+    <p>Comencem pel municipi més dens i hi afegim els següents per ordre de densitat. A mesura que avancem cap a la dreta sumem superfície. L’alçada de la corba indica quin percentatge de la població hem reunit.</p>
+    <p>Si tots els municipis tinguessin la mateixa densitat, la corba seguiria la diagonal. El pendent inicial mostra fins a quin punt es concentra la població. Mou el control per triar un percentatge mínim. Com que sumem municipis sencers, el resultat pot superar el valor triat.</p>
     <svg class="viz" id="lor" role="img" aria-label="Corba de concentració de la població segons el territori" style="max-width:476px"></svg>
     <div class="slider"><input type="range" id="lorIn" min="1" max="99" value="50" aria-label="Percentatge de la població"></div>
     <p class="readout" id="rLor" aria-live="polite"></p>
@@ -94,25 +101,29 @@
 
   <section>
     <h2 id="altTitle"></h2>
-    <p>Cada cercle és un municipi: a la dreta, més altitud del punt central del nucli capital; a dalt, més gent per km² de terme municipal. La mida indica la població.</p>
+    <p>Cada cercle representa un municipi i la mida indica quanta gent hi viu. Com més a la dreta, més alt és el nucli que fa de capital municipal. Com més amunt, més habitants hi ha per quilòmetre quadrat de terme.</p>
+    <p>Els municipis més densos s’agrupen a poca altitud, però també hi ha municipis poc densos arran de mar. Per veure els dos extrems, l’eix vertical fa servir una escala logarítmica. De 10 a 100 habitants per km² hi ha la mateixa distància que de 100 a 1.000.</p>
     <svg class="viz" id="alt" role="img" aria-label="Gràfic de dispersió: altitud i densitat dels municipis" style="max-width:697px"></svg>
     <p class="readout" id="rAlt" aria-live="polite"></p>
     <h3 class="sub" id="hipTitle"></h3>
     <p id="hipLede"></p>
+    <p>A l’esquerra comptem la superfície de cada franja de 100 metres. A la dreta assignem tots els habitants d’un municipi a l’altitud del nucli principal. En un municipi de muntanya amb pobles a diverses cotes, tots compten a la mateixa franja.</p>
     <svg class="viz" id="hip" role="img" aria-label="Superfície del territori i població per franges d’altitud de 100 metres"></svg>
     <p class="note" id="hipNote"></p>
   </section>
 
   <section>
     <h2 id="balTitle"></h2>
-    <p>Ara per comarques. A l’esquerra, la terra que ocupa cadascuna; a la dreta, la gent que hi viu. Toca una franja.</p>
+    <p>Ampliem la mirada a les comarques i a l’Aran. Cada franja uneix el percentatge de la superfície catalana que ocupa un territori, a l’esquerra, amb el percentatge de població que hi viu, a la dreta.</p>
+    <p>Segueix la franja del Barcelonès, que inclou Barcelona i quatre municipis més. S’eixampla cap a la dreta perquè la densitat supera la mitjana catalana. A les comarques amb una densitat inferior passa a l’inrevés.</p>
     <svg class="viz" id="bal" role="img" aria-label="Comparació de superfície i població per comarques" style="max-width:646px"></svg>
     <p class="readout" id="rBal" aria-live="polite"></p>
   </section>
 
   <section>
-    <h2>Si cada comarca fos tan gran com la gent que hi viu</h2>
-    <p>Cada bombolla és una comarca. Canvia de superfície a població i, després, tira enrere en el temps fins al 1857.</p>
+    <h2>Com ha canviat el pes de cada comarca des del 1857?</h2>
+    <p>Cada cercle representa una comarca o l’Aran. Quan tries «Superfície», l’àrea del cercle correspon als quilòmetres quadrats. Quan tries «Població», correspon als habitants. El vermell més fosc indica més densitat.</p>
+    <p>Tria «Població» i mou el control fins al 1857. L’escala es manté al llarg dels anys, de manera que pots veure alhora com creix el conjunt del país i quines comarques guanyen o perden habitants.</p>
     <div class="seg" role="group" aria-label="Mida de les bombolles">
       <button data-cart="area" aria-pressed="true">Superfície</button>
       <button data-cart="pop" aria-pressed="false">Població</button>
@@ -120,20 +131,22 @@
     <div class="slider rv" id="yearBox" hidden><span class="yr" id="yearOut">2025</span><input type="range" id="yearIn" min="0" max="6" step="1" value="6" aria-label="Any"></div>
     <svg class="map" id="cart" role="img" aria-label="Cartograma de bombolles de les comarques"></svg>
     <p class="readout" id="rCart" aria-live="polite"></p>
-    <p class="note">42 comarques i Aran el 2025; abans del 1991, població de fet de la divisió comarcal de referència de l’Idescat. Moianès i Lluçanès no hi apareixen. Bages, Osona, Vallès Oriental, Segarra i Solsonès han canviat de territori: no se’n compara el creixement ni es pinta la densitat històrica amb l’àrea actual.</p>
+    <p class="note">El 2025 hi ha 42 comarques i l’Aran. Fins al 1991, l’Idescat comptava les persones presents en el moment del recompte, amb una divisió comarcal que no incloïa el Moianès ni el Lluçanès. El Bages, Osona, el Vallès Oriental, la Segarra i el Solsonès han canviat de límits. Als anys històrics els mostrem en gris i n’ometem la comparació amb el 2025.</p>
   </section>
 
   <section>
     <h2 id="ghostTitle"></h2>
     <p id="ghostLede"></p>
-    <div class="gkey"><span><i style="background:var(--red)"></i>Aproximadament 500 habitants actuals</span><span><i style="border:1.3px solid var(--muted)"></i>Saldo de pèrdua, aproximadament 500 habitants</span></div>
+    <p>Cada conjunt de punts representa la població d’una comarca el 1900. Els punts plens equivalen a la població del 2025 i els buits, a la diferència entre els dos recomptes. La línia de sota mostra si el descens va ser continu o si hi va haver etapes de creixement.</p>
+    <div class="gkey"><span><i style="background:var(--red)"></i>Uns 500 habitants el 2025</span><span><i style="border:1.3px solid var(--muted)"></i>Uns 500 habitants menys que el 1900</span></div>
     <div class="ghosts" id="ghosts"></div>
-    <p class="note">1857–1991: població de fet (Idescat); 2025: cens anual. Comparació de territoris sense els canvis comarcals indicats més amunt. Els punts arrodoneixen el saldo de població, no segueixen les mateixes persones. La línia uneix els anys disponibles; entre el 1991 i el 2025 no hi ha observacions intermèdies en aquesta sèrie.</p>
+    <p class="note">Comparem la població de fet fins al 1991 amb la resident al cens del 2025. Incloem només les comarques amb límits comparables. Els punts són una aproximació i la diferència inclou tant el balanç entre naixements i defuncions com els moviments migratoris. La línia uneix els anys disponibles, amb un salt del 1991 al 2025.</p>
   </section>
 
   <section>
     <h2>El mateix quilòmetre quadrat, dos municipis diferents</h2>
-    <p>Tria dos municipis. Cada quadrat il·lustra la densitat mitjana en 1 km²; els punts s’arrodoneixen a persones. No és un quilòmetre concret ni una proposta d’habitabilitat. Tots els punts tenen la mateixa mida a banda i banda.</p>
+    <p>Què veuríem si repartíssim uniformement la població de cada municipi? Cada quadrat representa un quilòmetre quadrat imaginari i cada punt, una persona. Arrodonim la densitat i hi dibuixem com a mínim un punt.</p>
+    <p>Tria dos municipis per comparar-los a la mateixa escala. La superfície per habitant inclou carrers, camps, boscos i muntanyes. És una altra manera d’expressar la densitat i no indica de quant espai disposa cada llar.</p>
     <div class="km">
       <div><input class="search" id="kA" list="munlist" aria-label="Primer municipi" autocomplete="off"><canvas id="cvA"></canvas><div class="d" id="dA"></div></div>
       <div><input class="search" id="kB" list="munlist" aria-label="Segon municipi" autocomplete="off"><canvas id="cvB"></canvas><div class="d" id="dB"></div></div>
@@ -142,13 +155,14 @@
   </section>
 
   <section>
-    <h2>Dividim Catalunya en 32.915 quadrats d’1 km². En 23.763 no hi viu ningú.</h2>
-    <p>És la quadrícula estàndard europea que publica l’Idescat. El nombre de cel·les de cada tram és real; la posició dels quadrets és il·lustrativa. Les cel·les de costa i frontera poden estar només parcialment dins de Catalunya: el percentatge de cel·les no és el percentatge exacte de territori.</p>
-    <div class="seg" role="group" aria-label="Què ressaltes">
+    <h2>En 23.763 dels 32.915 quadrats del cens no hi consta cap resident</h2>
+    <p>Ara deixem enrere les mitjanes municipals. L’Idescat compta els residents en una quadrícula d’1 km². Cada quadret del dibuix correspon a una cel·la i el color indica quanta gent hi viu. Els hem distribuït de manera il·lustrativa, sense conservar-ne la posició geogràfica.</p>
+    <p>Les cel·les amb 10.000 habitants o més concentren una mica més de la meitat de la població. Tria «≥10.000» i ajunta-les per veure quantes són. A la costa i a la frontera, algunes cel·les només queden en part dins de Catalunya. Per això el percentatge de cel·les i el de superfície poden diferir.</p>
+    <div class="seg" role="group" aria-label="Cel·les destacades segons els habitants">
       <button data-g="all" aria-pressed="true">Totes</button>
       <button data-g="empty" aria-pressed="false">Buides</button>
-      <button data-g="most" aria-pressed="false">98,5%</button>
-      <button data-g="half" aria-pressed="false">50%</button>
+      <button data-g="most" aria-pressed="false" aria-label="100 habitants o més">≥100</button>
+      <button data-g="half" aria-pressed="false" aria-label="10.000 habitants o més">≥10.000</button>
     </div><button class="btn rv" id="sortBtn">Ajunta-les</button>
     <canvas class="rv" id="grid" role="img" aria-label="Graella de 32.915 quadrats d’1 km²"></canvas>
     <div class="gl rv" id="gridLeg"></div>
@@ -158,18 +172,20 @@
   <section>
     <h2 id="svTitle"></h2>
     <p id="svLede"></p>
+    <p>Mou el control per veure la probabilitat estimada de trobar cada servei en un municipi d’aquella mida. Una probabilitat del 50% vol dir que esperaríem trobar el servei en la meitat dels municipis semblants. Busca el teu municipi per contrastar l’estimació amb els serveis que hi consten.</p>
     <input class="search" id="svQ" list="munlist" placeholder="Busca el teu municipi" autocomplete="off" aria-label="Busca un municipi">
     <div class="slider rv"><span class="yr" id="svNout"></span><input type="range" id="svN" min="1" max="6.25" step="0.01" value="3" aria-label="Habitants del municipi (escala logarítmica)"></div>
-    <svg class="viz" id="svLad" role="img" aria-label="Percentatge de municipis que tenen cada servei segons el nombre d’habitants" style="max-width:646px"></svg>
+    <svg class="viz" id="svLad" role="img" aria-label="Probabilitat estimada de tenir cada servei segons la població municipal" style="max-width:646px"></svg>
     <div class="svcard" id="svCard" aria-live="polite"></div>
     <p class="note" id="svNote"></p>
   </section>
 
   <section>
     <h2 id="hoTitle"></h2>
-    <p>Temps modelitzat fins a un dispositiu SISCAT que el registre hospitalari etiqueta amb urgències 24 h. Inclou CUAP i urgències especialitzades. S’assigna un temps de referència a cada municipi, no a cada resident. Mou el llindar.</p>
+    <p>Per estimar el temps en cotxe fins a urgències, busquem el trajecte més ràpid fins a un centre de la xarxa sanitària d’utilització pública amb urgències les 24 hores. Hi ha centres d’urgències d’atenció primària (CUAP) i serveis especialitzats, com les urgències pediàtriques.</p>
+    <p>Mou el control per destacar els municipis on el trajecte estimat supera els minuts que has triat. Hi comptem tots els residents del municipi. El temps real pot variar segons el punt de sortida, el trànsit i el tipus d’atenció que calgui.</p>
     <div class="slider rv"><span class="yr" id="hoTout">30′</span><input type="range" id="hoT" min="5" max="90" step="5" value="30" aria-label="Minuts modelitzats fins al dispositiu d’urgències"></div>
-    <svg class="map" id="mHosp" role="img" aria-label="Mapa del temps modelitzat en cotxe fins a un dispositiu d’urgències"></svg>
+    <svg class="map" id="mHosp" role="img" aria-label="Mapa del temps estimat en cotxe fins a un dispositiu d’urgències"></svg>
     <div class="legend rv" id="legHosp"></div>
     <p class="readout" id="rHosp" aria-live="polite"></p>
     <p class="note" id="hoNote"></p>
@@ -177,15 +193,17 @@
 
   <section>
     <h2 id="unTitle"></h2>
-    <p>A l’esquerra, el pes de cada comarca en població. A la dreta, el pes en matrícula d’universitats públiques i privades, segons la comarca del centre. Toca una línia.</p>
+    <p>Cada línia compara dues proporcions. A l’esquerra hi ha el percentatge de població catalana que viu a cada comarca. A la dreta, el percentatge de matrícules universitàries que concentren els centres de la comarca.</p>
+    <p>Una línia vermella ascendent indica que la comarca pesa més en matrícules que en població. Per exemple, si una estudiant viu al Maresme i es matricula en un centre de Barcelona, compta al Maresme a l’esquerra i al Barcelonès a la dreta.</p>
     <svg class="viz" id="uni" role="img" aria-label="Població i matrícula universitària per comarques" style="max-width:560px"></svg>
     <p class="readout" id="rUni" aria-live="polite"></p>
     <p class="note" id="unNote"></p>
   </section>
 
   <section>
-    <h2>La xarxa de serveis canvia de perspectiva: per habitant o per superfície</h2>
-    <p>Tria un servei i canvia la manera de comptar. Comparem Barcelonès, Baix Llobregat, Vallès Occidental, Vallès Oriental i Maresme amb la resta de Catalunya. El recompte d’equipaments no mesura per si sol capacitat, horaris o accessibilitat.</p>
+    <h2>Quants serveis hi ha per habitant i com es reparteixen pel territori?</h2>
+    <p>Una comarca poc poblada pot tenir moltes farmàcies per habitant i, alhora, molt poques per quilòmetre quadrat. Tria un servei i alterna les dues mesures. La primera relaciona els equipaments amb la població que viu a la comarca i la segona, amb la superfície que ocupa.</p>
+    <p>Sota el mapa comparem el conjunt del Barcelonès, el Baix Llobregat, el Vallès Occidental, el Vallès Oriental i el Maresme amb la resta de Catalunya. Els recomptes donen el mateix pes a tots els centres, siguin quins siguin els horaris, la capacitat o la distància fins als usuaris.</p>
     <div class="chips" id="pkS" role="group" aria-label="Servei"></div>
     <div class="seg" role="group" aria-label="Com es compta">
       <button data-pk="hab" aria-pressed="true">Per 10.000 habitants</button>
@@ -197,14 +215,15 @@
   </section>
 
   <section class="closing">
-    <h2>Catalunya no és només on som. També és on hem deixat de ser.</h2>
+    <h2>Com pot créixer Catalunya i perdre població en algunes comarques?</h2>
     <p id="closingPop"></p>
-    <p>La feina, els serveis, el transport i l’habitatge poden contribuir a aquest patró, juntament amb el relleu i les economies d’aglomeració. Els gràfics mostren la concentració, però no quantifiquen la contribució causal de cada factor. La meitat de la gent es concentra en municipis que ocupen menys del 2% del territori.</p>
-    <p>Mirar el mapa sencer és el primer pas per repartir-lo millor.</p>
+    <p>Un municipi poc poblat pot guanyar veïns, i una ciutat densa en pot perdre. Per entendre el despoblament cal comparar la població d’un mateix territori al llarg del temps. Per entendre l’accés als serveis també cal saber on són els equipaments i quant es triga a arribar-hi.</p>
+    <p>Què hi pesa més, a l’hora de decidir on viure? La feina, el preu de l’habitatge, el transport o la proximitat dels serveis? Els mapes mostren les diferències entre territoris. Per saber què ha fet marxar o quedar-se cada família, ens caldria conèixer també la seva història.</p>
     <p class="note"><a href="diners/" style="color:var(--ink)">Llegeix també: Diners de paper, sobre la inflació, la creació de diners i l’habitatge →</a></p>
     <p class="note"><a href="habitatge/" style="color:var(--ink)">La casa: què ha passat amb el preu de l’habitatge →</a></p>
-    <p class="note"><a href="or/" style="color:var(--ink)">Mesurat en or: el preu de tot si no comptéssim en euros →</a></p>
-    <p class="note"><a href="estrategia/" style="color:var(--ink)">Deu anys: què faig amb el que guanyo →</a></p>
+    <p class="note"><a href="or/" style="color:var(--ink)">Mesurat en or: quant valen un sou i un pis en or? →</a></p>
+    <p class="note"><a href="estrategia/" style="color:var(--ink)">Deu anys: què puc fer amb el que guanyo? →</a></p>
+    <p class="note"><a href="nus/" style="color:var(--ink)">El nus: què dificulta l’accés a l’habitatge? →</a></p>
     <div class="sources">
       <p class="note" style="margin:0">Fonts</p>
       <ul>

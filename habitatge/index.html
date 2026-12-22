@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Quants metres quadrats compra un any de sou, quant costaria un pis si hagués pujat com els sous, quants anys calen per a l’entrada i com s’ha disparat el lloguer. Gràfics amb dades oficials.">
+<meta name="description" content="Quants metres quadrats compra un any de sou, quant costaria un pis si hagués pujat com els sous, quants anys calen per a l’entrada i com ha evolucionat el lloguer. Gràfics amb dades oficials.">
 <meta property="og:title" content="La casa: què ha passat amb el preu de l’habitatge">
-<meta property="og:description" content="Un any de sou sencer compra uns pocs metres quadrats de pis. Gràfics interactius sobre l’habitatge a Catalunya amb dades oficials.">
+<meta property="og:description" content="Quants metres quadrats equivalen a un any de sou? Gràfics interactius sobre l’habitatge a Catalunya amb dades oficials.">
 <meta property="og:url" content="https://stats.uriocallaghan.com/habitatge/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
@@ -29,6 +29,7 @@
   <header>
     <h1 id="h1"></h1>
     <p class="lead" id="lead"></p>
+    <p id="leadDetail"></p>
     <div class="seg" role="group" aria-label="On">
       <button data-geo="bcn" aria-pressed="true">Província de Barcelona</button>
       <button data-geo="cat" aria-pressed="false">Catalunya</button>
@@ -43,18 +44,20 @@
   <section>
     <h2 id="realTitle"></h2>
     <p id="realLede"></p>
+    <p id="realLedeDetail"></p>
     <div class="seg" role="group" aria-label="Com es compta">
       <button data-hm="nom" aria-pressed="true">En euros de cada any</button>
       <button data-hm="real" aria-pressed="false">Descomptant la inflació</button>
     </div>
     <svg class="viz" id="hreal" role="img" aria-label="Preu del metre quadrat d’habitatge des del 1995" style="max-width:697px"></svg>
     <p class="readout" id="rHreal" aria-live="polite"></p>
-    <p class="note">Valor taxat de l’habitatge lliure, trimestral (Ministeri d’Habitatge i Agenda Urbana), diferent del preu efectiu de compravenda. La sèrie municipal del Ministeri situa Barcelona ciutat per damunt de la província. En termes reals: deflactat amb l’IPC de Catalunya (INE), amb la mitjana del trimestre de referència que indica el gràfic.</p>
+    <p class="note">Valor taxat de l’habitatge lliure, trimestral (Ministeri d’Habitatge i Agenda Urbana), diferent del preu efectiu de compravenda. Per comparar el poder de compra dels diners al llarg del temps, apliquem l’índex de preus de consum (IPC) de Catalunya a les tres sèries.</p>
   </section>
 
   <section>
     <h2 id="cfTitle"></h2>
     <p id="cfLede"></p>
+    <p id="cfLedeDetail"></p>
     <svg class="viz" id="cf" role="img" aria-label="Preu d’un pis de 80 m² i el que costaria si hagués pujat com el sou o com els preus" style="max-width:697px"></svg>
     <p class="readout" id="rCf" aria-live="polite"></p>
     <p class="note">Pis de 80 m² al valor taxat mitjà de la província de Barcelona. Sou: cost salarial total per treballador a Catalunya (INE). Preus: IPC de Catalunya (INE).</p>
@@ -63,12 +66,13 @@
   <section>
     <h2 id="ownTitle"></h2>
     <p id="ownLede"></p>
+    <p id="ownLedeDetail"></p>
     <div class="seg" role="group" aria-label="Part del sou que s’estalvia">
-      <button data-rate=".1" aria-pressed="false">Estalvio el 10%</button>
-      <button data-rate=".2" aria-pressed="true">el 20%</button>
-      <button data-rate=".3" aria-pressed="false">el 30%</button>
+      <button data-rate=".1" aria-pressed="false">El 10%</button>
+      <button data-rate=".2" aria-pressed="true">El 20%</button>
+      <button data-rate=".3" aria-pressed="false">El 30%</button>
     </div>
-    <svg class="viz" id="own" role="img" aria-label="Plusvàlua acumulada d’un pis de 80 m² comparada amb l’estalvi acumulat d’un sou mitjà" style="max-width:697px"></svg>
+    <svg class="viz" id="own" role="img" aria-label="Variació acumulada del valor taxat d’un pis de 80 m² comparada amb l’estalvi acumulat d’un sou mitjà" style="max-width:697px"></svg>
     <p class="readout" id="rOwn" aria-live="polite"></p>
     <p class="note">Revalorització: diferència entre el valor taxat mitjà equivalent a 80 m² a la província de Barcelona cada any i el del primer any, sense seguir el mateix pis ni restar despeses, interessos o impostos. Estalvi: suma de la part triada del sou brut mitjà de cada any, sense interessos. Tot en euros de cada any.</p>
   </section>
@@ -76,6 +80,7 @@
   <section>
     <h2 id="downTitle"></h2>
     <p id="downLede"></p>
+    <p id="downLedeDetail"></p>
     <svg class="viz" id="down" role="img" aria-label="Anys d’estalvi necessaris per reunir l’entrada d’un pis" style="max-width:697px"></svg>
     <p class="readout" id="rDown" aria-live="polite"></p>
     <p class="note">Hipòtesi: entrada del 20% del valor taxat d’un pis de 80 m² més un 10% aproximat d’impostos i despeses, dividida per la part del sou brut mitjà que s’estalvia (el control de la secció anterior). El finançament i els costos reals poden variar. No compta interessos ni que els preus continuïn pujant mentre s’estalvia.</p>
@@ -84,15 +89,16 @@
   <section>
     <h2 id="rbTitle"></h2>
     <p id="rbLede"></p>
-    <svg class="viz" id="rb" role="img" aria-label="Evolució del lloguer, del preu de compra, del sou i dels preus des del 2007" style="max-width:697px"></svg>
+    <p id="rbLedeDetail"></p>
+    <svg class="viz" id="rb" role="img" aria-label="Evolució del lloguer, del valor taxat, del sou i de l’IPC des del 2007" style="max-width:697px"></svg>
     <p class="readout" id="rRb" aria-live="polite"></p>
-    <p class="note">Lloguer: renda mitjana dels contractes nous amb fiança dipositada a l’Incasòl a la ciutat de Barcelona. Preu de compra: valor taxat a la província de Barcelona. Sou i preus: Catalunya (INE). Mitjanes anuals.</p>
+    <p class="note">Lloguer: renda mitjana dels contractes nous amb fiança dipositada a l’Incasòl a la ciutat de Barcelona. Taxació: valor taxat a la província de Barcelona. Sou i preus: Catalunya (INE). Mitjanes anuals.</p>
   </section>
 
   <section class="closing">
     <h2>El pis és un lloc on viure i també patrimoni</h2>
     <p id="close1"></p>
-    <p>Per això qui ja tenia un pis el 2000 i qui en necessita un avui parteixen de llocs diferents. L’augment del valor taxat beneficia qui ja té habitatge, abans de deutes i despeses; qui vol comprar ha de reunir aquest preu més alt amb anys de feina. I, des del mínim posterior a la crisi, el lloguer dels contractes nous ha pujat encara més de pressa que el valor taxat de compra.</p>
+    <p>La mateixa pujada té efectes diferents segons on vius. Si ja tens un pis, pot augmentar el valor del teu patrimoni. Si vols comprar, has de reunir una entrada més alta. I si mentrestant et puja el lloguer, cada mes et queden menys diners per estalviar.</p>
     <div class="sources">
       <p class="note" style="margin:0">Fonts</p>
       <ul>

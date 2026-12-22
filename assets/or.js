@@ -25,8 +25,8 @@ const DUAL=[
 DUAL.forEach(s=>{ s.eur=s.pts.map(p=>[p[0],p[1]/s.base,p[3]]); s.au=s.pts.map(p=>[p[0],p[1]/s.base/(p[2]/gE(2000)),p[3]]); s.endE=s.eur[s.eur.length-1]; s.endA=s.au[s.au.length-1]; });
 const dBy=Object.fromEntries(DUAL.map(s=>[s.k,s]));
 const qLab=q=>q.length===4?q:`${['1r','2n','3r','4t'][+q.slice(5)-1]} trimestre del ${q.slice(0,4)}`;
-$('#h1').textContent=`Comptat en or, un pis val un ${pct(1-dBy.hab.endA[1],0)} menys que l’any 2000. I el sou, un ${pct(1-dBy.sal.endA[1],0)} menys.`;
-$('#lead').textContent=`En euros, entre el 2000 i el ${qLab(dBy.ipc.endE[2])}, els preus s’han multiplicat per ${fmt(dBy.ipc.endE[1],2)} i l’habitatge per ${fmt(dBy.hab.endE[1],1)}. Quan dividim els preus en euros pel preu de l’or, gairebé tot resulta més barat que llavors, perquè una unça d’or val ${fmt(dBy.or.endE[1],1)} vegades més euros. El sou acaba el ${dBy.sal.endE[2]}; les altres sèries, el ${qLab(dBy.hab.endE[2])}. Canvia el regle i mira què passa.`;
+$('#h1').textContent=`En or, l’habitatge val un ${pct(1-dBy.hab.endA[1],0)} menys que el 2000. I el sou, un ${pct(1-dBy.sal.endA[1],0)} menys.`;
+$('#lead').textContent=`Entre el 2000 i el ${qLab(dBy.hab.endE[2])}, el valor taxat del metre quadrat a la província de Barcelona es va multiplicar per ${fmt(dBy.hab.endE[1],1)} i el preu de l’or en euros, per ${fmt(dBy.or.endE[1],1)}. La sèrie del sou brut mitjà a Catalunya arriba fins al ${dBy.sal.endE[2]}.`;
 let dMode='eur';
 function drawDual(shown){
   const svg=d3.select('#dual'); const [W,H]=sizeOf(svg,697,.66,340,480); const t=18,b=24,rp=W<500?96:124;
@@ -47,8 +47,8 @@ function drawDual(shown){
   const rd=()=>$('#rDual').innerHTML= dMode==='eur'
     ? `<span class="m">En euros.</span> Comparant amb el 2000, l’or s’ha multiplicat per ${fmt(dBy.or.endE[1],1)}; els diners, per ${fmt(dBy.m3.endE[1],1)}; l’habitatge, per ${fmt(dBy.hab.endE[1],1)}; els preus, per ${fmt(dBy.ipc.endE[1],2)}, i el sou, per ${fmt(dBy.sal.endE[1],2)}. <span class="m">Toca el gràfic.</span>`
     : `<span class="m">En or.</span> L’or queda pla, i la resta acaba per sota del 2000: la cistella de la compra costa un ${pct(1-dBy.ipc.endA[1],0)} menys que el 2000; un pis, un ${pct(1-dBy.hab.endA[1],0)} menys. Però el sou també ha caigut un ${pct(1-dBy.sal.endA[1],0)}. <span class="m">Toca el gràfic.</span>`;
-  crosshair(svg,x,t,H-b,xv=>{ const k=dMode==='eur'?'eur':'au'; const out=[]; DUAL.forEach((s,i)=>{ const p=nearest(s[k],xv); if(Math.abs(p[0]-xv)>.6){ dots[i].style('display','none'); return; } dots[i].style('display',null).attr('cx',x(p[0])).attr('cy',y(p[1])); out.push(`<span style="color:${s.c===MUTED?INK:s.c}">${s.n.toLowerCase()} ${times(p[1])}</span>`); });
-    const yy=Math.floor(xv); $('#rDual').innerHTML=`<b>${yy}</b>, ${dMode==='eur'?'en euros':'en or'}, respecte del 2000: `+out.join(' · '); return xv; },
+  crosshair(svg,x,t,H-b,xv=>{ const k=dMode==='eur'?'eur':'au'; const period=nearest(dBy.hab.eur,xv)[2]; const out=[]; DUAL.forEach((s,i)=>{ const p=nearest(s[k],xv); if(s.k==='sal' && p[2]!==period.slice(0,4)){ dots[i].style('display','none'); return; } dots[i].style('display',null).attr('cx',x(p[0])).attr('cy',y(p[1])); out.push(`<span style="color:${s.c===MUTED?INK:s.c}">${s.n.toLowerCase()} ${times(p[1])}</span>`); });
+    $('#rDual').innerHTML=`<b>${qLab(period)}</b>, ${dMode==='eur'?'en euros':'en or'}, respecte del 2000: `+out.join(' · '); return xv; },
     ()=>{ dots.forEach(d=>d.style('display','none')); rd(); });
   rd();
 }
@@ -60,9 +60,11 @@ const realCash=(k0,k)=>100*S.ipc(k0)/S.ipc(k);
 const realGold=(k0,k)=>100*S.goldEur(k)/S.goldEur(k0)*S.ipc(k0)/S.ipc(k);
 const FIN=START.map(y=>{ const k0=kMake(y,1); return {y,g:realGold(k0,LASTK),c:realCash(k0,LASTK)}; });
 let sy=2000;
+const mesDel=k=>Comu.MESOS[kParse(k)[1]-1]+' del '+kParse(k)[0];
+const ambArticle=k=>(/^[aeiou]/.test(mesDel(k))?'l’':'el ')+mesDel(k);
 const f2000=FIN.find(d=>d.y===2000);
-$('#boxTitle').textContent=`Si el gener del 2000 haguessis convertit l’equivalent a 100 € en or, avui compraries el que llavors valien ${fmt(f2000.g)} €`;
-$('#boxLede').textContent=`Les pessetes equivalents a 100 €, al calaix, compren avui el que llavors en compraven ${fmt(f2000.c)}. Tot és en euros del mes de partida, descomptant la inflació de Catalunya. Abans del 2002, les quantitats són euros equivalents: els bitllets eren en pessetes. Però l’any en què comences ho canvia tot: tria’l a sota.`;
+$('#boxTitle').textContent=`Què hauria passat si haguessis canviat 100 € per or?`;
+$('#boxLede').textContent=`Imaginem que el gener del 2000 vas comprar or per l’equivalent de 100 € en pessetes. Si l’haguessis venut ${ambArticle(LASTK)}, hauries pogut comprar el que el gener del 2000 costava ${fmt(f2000.g)} €. Si haguessis guardat els diners sense interessos, hauries conservat el poder de compra de ${fmt(f2000.c)} € d’aleshores.`;
 function drawBox(shown){
   const svg=d3.select('#box'); const [W,H]=sizeOf(svg,697,.56,280,400); const t=18,b=24;
   const k0=kMake(sy,1), n=kDiff(k0,LASTK), pts=d3.range(0,n+1).map(i=>{ const k=kAdd(k0,i); return [kT(k),realGold(k0,k),realCash(k0,k),k]; });
@@ -83,7 +85,7 @@ function drawBox(shown){
   else if(!RM){ drawOn(pc,900); drawOn(pg,900); }
   const dot=svg.append('circle').attr('r',4).attr('fill',RED).style('display','none'), dc=svg.append('circle').attr('r',4).attr('fill',INK).style('display','none');
   const oz=100/S.goldEur(k0);
-  const R0=`<b>Gener ${sy}</b>: 100 € compraven ${fmt(oz*OZ,1)} grams d’or (${fmt(oz,2)} unces). ${cap(kLabel(LASTK))}, aquest or val <b>${fmt(100*S.goldEur(LASTK)/S.goldEur(k0))} €</b>, que compren el que llavors ${fmt(e[1])} €. Els bitllets, ${fmt(e[2])} €.`;
+  const R0=`<b>Gener ${sy}</b>: 100 € compraven ${fmt(oz*OZ,1)} grams d’or (${fmt(oz,2)} unces). ${cap(ambArticle(LASTK))}, aquest or valia <b>${fmt(100*S.goldEur(LASTK)/S.goldEur(k0))} €</b>, que equivalen a ${fmt(e[1])} € del gener del ${sy}. L’efectiu equivalia a ${fmt(e[2])} € del mateix mes inicial.`;
   crosshair(svg,x,t,H-b,xv=>{ const p=nearest(pts,xv); dot.style('display',null).attr('cx',x(p[0])).attr('cy',y(p[1])); dc.style('display',null).attr('cx',x(p[0])).attr('cy',y(p[2]));
     $('#rBox').innerHTML=`<b>${cap(kLabel(p[3]))}</b>: l’or val <b>${fmt(p[1])} €</b> de ${sy}; els bitllets, ${fmt(p[2])} €.`+(p[1]<100?' <span class="m">L’or perd poder de compra.</span>':''); return p[0]; },
     ()=>{ dot.style('display','none'); dc.style('display','none'); $('#rBox').innerHTML=R0; });
@@ -92,7 +94,7 @@ function drawBox(shown){
 }
 function drawStarts(){
   const svg=d3.select('#starts'); const [W,H]=sizeOf(svg,697,.3,150,200); const t=14,b=22;
-  const lw=W<500?30:36;
+  const lw=44;
   const x=d3.scaleBand().domain(START).range([lw,W]).padding(.18); const y=d3.scaleLog().domain([Math.min(80,d3.min(FIN,d=>d.g)*.9),d3.max(FIN,d=>d.g)*1.1]).range([H-b,t]);
   const TK=[100,200,400,800].filter(v=>v<y.domain()[1]);
   TK.forEach(v=>svg.append('line').attr('x1',lw).attr('x2',W).attr('y1',y(v)).attr('y2',y(v)).attr('stroke',v===100?MUTED:LINE).attr('stroke-dasharray',v===100?'2 3':null));
@@ -107,15 +109,14 @@ $('#boxY').min=START[0]; $('#boxY').max=START[START.length-1]; $('#boxY').value=
 $('#boxY').addEventListener('input',e=>{ sy=+e.target.value; $('#boxYr').textContent=sy; drawBox({box:true}); });
 // El pitjor moment pel camí: la caiguda real més gran respecte dels 100 € inicials, per a cada any de compra
 const DIP=START.map(y=>{ const k0=kMake(y,1); let m={v:100,k:k0}; for(let i=1;i<=kDiff(k0,LASTK);i++){ const k=kAdd(k0,i), v=realGold(k0,k); if(v<m.v) m={v,k}; } let back=null; if(m.v<100) for(let i=kDiff(k0,m.k);i<=kDiff(k0,LASTK);i++){ const k=kAdd(k0,i); if(realGold(k0,k)>=100){ back=k; break; } } return {y,...m,back}; });
-const mesDel=k=>Comu.MESOS[kParse(k)[1]-1]+' del '+kParse(k)[0];
 const dW=DIP.reduce((a,b)=>b.v<a.v?b:a);
-$('#startsLede').textContent=`Cada barra és el que valen avui, descomptant la inflació, 100 € posats en or el gener de cada any. ${FIN.every(d=>d.g>100)?'Com que l’or és a prop del seu màxim, totes guanyen. Però':'I'} pel camí no sempre ha estat així: qui va comprar el gener del ${dW.y} va arribar a perdre un ${pct(1-dW.v/100,0)} de poder de compra (${mesDel(dW.k)})${dW.back?` i no el va recuperar fins ${/^[aeiou]/.test(mesDel(dW.back))?'a l’':'al '}${mesDel(dW.back)}`:''}. Toca una barra per veure-la a dalt.`;
+$('#startsLede').textContent=`Cada barra mostra el poder de compra final de 100 € convertits en or el gener de l’any indicat. El resultat final pot amagar pèrdues importants. Qui va comprar el gener del ${dW.y} havia perdut un ${pct(1-dW.v/100,0)} de poder de compra quan es va arribar al mínim de ${mesDel(dW.k)}${dW.back?` i va tornar al nivell inicial ${ambArticle(dW.back)}`:""}.`;
 
 /* =========== 3. UN ANY DE SOU, EN UNCES =========== */
 const SOZ=D.sal.map(r=>({y:r[0],e:r[1],oz:r[1]/gE(r[0])}));
 const So0=SOZ[0], SoL=SOZ[SOZ.length-1], SoMax=SOZ.reduce((a,b)=>b.oz>a.oz?b:a);
 $('#salTitle').textContent=`El ${So0.y}, un any de sou comprava ${fmt(So0.oz,0)} unces d’or. El ${SoL.y}, ${fmt(SoL.oz,0)}.`;
-$('#salLede').textContent=`En euros, el sou brut mitjà a Catalunya ha passat de ${fmt(So0.e)} € a ${fmt(SoL.e)} €. En or, ha passat de ${fmt(So0.oz*OZ/1000,2)} quilos a ${fmt(SoL.oz*OZ,0)} grams. Si t’haguessin pagat en or i els preus s’haguessin comptat en or, el teu sou hauria caigut un ${pct(1-SoL.oz/So0.oz,0)}.`;
+$('#salLede').textContent=`Entre el ${So0.y} i el ${SoL.y}, el sou brut mitjà a Catalunya va passar de ${fmt(So0.e)} € a ${fmt(SoL.e)} € anuals. Amb el primer sou es podien comprar ${fmt(So0.oz*OZ)} grams d’or. Amb el segon se’n podien comprar ${fmt(SoL.oz*OZ)}.`;
 function drawSalOz(shown){
   const svg=d3.select('#salOz'); const [W,H]=sizeOf(svg,697,.5,260,360); const t=24,b=24;
   const x=d3.scaleBand().domain(SOZ.map(d=>d.y)).range([W<500?24:30,W]).padding(.2); const y=d3.scaleLinear().domain([0,Math.ceil(SoMax.oz/10)*10]).range([H-b,t]);
@@ -137,8 +138,8 @@ function drawSalOz(shown){
 const FLAT=d3.range(2000,YL+1).map(y=>{ const e=S.habY(y,2)*80, s=S.salY.get(y).ct; return {y,e,kg:kg(e)(y),skg:kg(s)(y),yrs:e/s}; });
 const F0=FLAT[0], FL=FLAT[FLAT.length-1];
 let fy=F0.y, fTimer=null;
-$('#flatTitle').textContent=`Un pis de 80 m² valia ${fmt(F0.kg,1)} quilos d’or el ${F0.y}. Ara, ${fmt(FL.kg,1)}.`;
-$('#flatLede').textContent=`Cada lingot és un quilo d’or. El valor taxat mitjà d’un pis de 80 m² a la província de Barcelona ha passat de ${fmt(Math.round(F0.e/1000))}.000 € a ${fmt(Math.round(FL.e/1000))}.000 €, però en or s’ha encongit.`;
+$('#flatTitle').textContent=`Un pis de 80 m² valia ${fmt(F0.kg,1)} quilos d’or el ${F0.y}. El ${FL.y}, ${fmt(FL.kg,1)}.`;
+$('#flatLede').textContent=`A la província de Barcelona, el valor taxat d’un pis d’aquesta mida va passar d’uns ${fmt(Math.round(F0.e/1000)*1000)} € a ${fmt(Math.round(FL.e/1000)*1000)} €. Com que l’or es va encarir encara més que l’habitatge, cada quilo d’or permetia pagar una part més gran del pis.`;
 let FG=null; // geometria dels lingots
 function drawFlat(){
   const svg=d3.select('#flat'); const W=pw(svg,697); const cols=W<500?4:6, gx=10, gy=12, bw=Math.min(96,(W-(cols-1)*gx)/cols), bh=bw*.42;
@@ -168,18 +169,17 @@ function playFlat(){
 $('#flatT').min=F0.y; $('#flatT').max=FL.y;
 $('#flatT').addEventListener('input',e=>{ if(fTimer) playFlat(); fy=+e.target.value; paintFlat(); });
 $('#flatPlay').addEventListener('click',playFlat);
-$('#ratioP').textContent=`Però fixa’t en una cosa. El ${F0.y}, aquest pis costava ${fmt(F0.yrs,1)} anys de sou, tant si ho comptes en euros com en or: ${fmt(F0.kg,1)} quilos d’or dividits per ${fmt(F0.skg,2)} quilos de sou. El ${FL.y}, en costa ${fmt(FL.yrs,1)}, també en euros i en or. Canviar el regle no fa que el pis sigui més assequible: només canvia la mida de tots els números alhora. Si tot «baixa» comptat en or, és que qui s’ha mogut és l’or.`;
+$('#ratioP').textContent=`El ${F0.y}, dividir els ${fmt(F0.kg,1)} quilos d’or del pis pels ${fmt(F0.skg,2)} quilos del sou anual donava ${fmt(F0.yrs,1)} anys de sou. El ${FL.y} en calien ${fmt(FL.yrs,1)}. En proporció, el sou havia perdut més valor en or que el pis.`;
 
 /* =========== 5. EL PREU REAL DE L'OR DES DEL 1800 =========== */
 const USC=S.usCpi, UY=D.usCpi[D.usCpi.length-1][0];
 const gHist=y=>{ if(y>=1960) return gU(y); const p=D.goldPar.find(r=>y>=r[0]&&y<=r[1]); return p?p[2]:null; };
 const GR=d3.range(1800,UY+1).map(y=>{ const g=gHist(y); return g==null?[y,null,null]:[y,g,g*USC.get(UY)/USC.get(y)]; });
 const grAt=y=>GR.find(d=>d[0]===y);
-const GRP=GR.filter(d=>d[1]!=null&&d[0]<1971), grPreMax=GRP.reduce((a,b)=>b[2]>a[2]?b:a), grPreMin=GRP.reduce((a,b)=>b[2]<a[2]?b:a);
 const g80=grAt(1980), g00=grAt(2000), gUY=grAt(UY);
-const lowSince=GR.filter(d=>d[1]!=null&&d[0]<2000&&d[2]<=g00[2]).pop(), isMax=GR.every(d=>d[1]==null||d[2]<=gUY[2]);
-$('#realTitle').textContent=`La mitjana real de l’or del 2000 era més baixa que la de tots els anys entre el ${lowSince[0]+1} i el 1999.`+(isMax?` El ${UY} és el màxim anual d’aquesta sèrie.`:'');
-$('#realLede').textContent=`Aquest és el preu d’una unça en dòlars de ${UY}, descomptant la inflació dels Estats Units. Abans del 1971, combinant paritats legals i mitjanes anuals de mercat, es va moure entre ${fmt(grPreMin[2])} $ (${grPreMin[0]}) i ${fmt(grPreMax[2])} $ (${grPreMax[0]}). El 1980 va arribar a ${fmt(g80[2])} $, i el ${g00[0]}, en aquesta sèrie, havia tornat a baixar a ${fmt(g00[2])} $. El ${gUY[0]}, ${fmt(gUY[2])} $. Començar a comptar el 2000 és començar a prop del fons del pou.`;
+const lowSince=GR.filter(d=>d[1]!=null&&d[0]<2000&&d[2]<=g00[2]).pop();
+$('#realTitle').textContent=`El 2000, el preu de l’or, descomptada la inflació, era el més baix des del ${lowSince[0]+1}`;
+$('#realLede').textContent=`En dòlars de ${UY}, el preu mitjà de l’unça va baixar de ${fmt(g80[2])} $ el 1980 a ${fmt(g00[2])} $ el 2000. El ${gUY[0]} va arribar a ${fmt(gUY[2])} $. Si comencem a comptar el 2000, deixem fora dues dècades en què l’or va perdre bona part del poder de compra.`;
 let rMode='real';
 $('[data-rm="real"]').textContent='En dòlars de '+UY;
 function drawReal(shown){
@@ -200,7 +200,7 @@ function drawReal(shown){
   [g80,g00,gUY].forEach(d=>svg.append('text').attr('class','lab').attr('x',x(d[0])+(d===gUY?-4:d===g00?0:-4)).attr('y',y(d[k])+(d===g00?16:-8)).attr('text-anchor',d===g00?'middle':'end').text(d[0]+': '+fmt(d[k])+' $'));
   if(!shown.real){ p1.attr('opacity',0); p2.attr('opacity',0); svg.node()._rv=()=>{ p1.attr('opacity',1); p2.attr('opacity',1); drawOn(p1,1600); drawOn(p2,900,1600); }; }
   const dot=svg.append('circle').attr('r',4).attr('fill',RED).style('display','none');
-  const R0=`<span class="m">Toca el gràfic.</span> ${rMode==='real'?`En dòlars de ${UY}.`:'En dòlars de cada any, escala logarítmica: cada línia horitzontal multiplica.'} Els forats exclouen anys amb convertibilitat dels bitllets suspesa o preu variable; no volen dir que no hi hagués paritat legal de les monedes.`;
+  const R0=`<span class="m">Toca el gràfic.</span> ${rMode==='real'?`En dòlars de ${UY}.`:'En dòlars de cada any, escala logarítmica: distàncies iguals indiquen canvis percentuals iguals.'} Els forats exclouen anys amb convertibilitat dels bitllets suspesa o preu variable; no volen dir que no hi hagués paritat legal de les monedes.`;
   crosshair(svg,x,t,H-b,xv=>{ const d=nearest(pts,xv); dot.style('display',null).attr('cx',x(d[0])).attr('cy',y(d[k]));
     $('#rReal').innerHTML=`<b>${d[0]}</b>: una unça, ${fmt(d[1],d[1]<100?2:0)} $ de l’època, que són <b>${fmt(d[2])} $ de ${UY}</b>.`; return d[0]; },
     ()=>{ dot.style('display','none'); $('#rReal').innerHTML=R0; });
@@ -215,11 +215,11 @@ const MON={
   eu:{y0:1999,y1:YL,g:gE,m:M3Y,cur:'€',mn:'M3 de la zona euro',gn:'Or, en euros'},
 };
 Object.values(MON).forEach(o=>{ o.pts=d3.range(o.y0,o.y1+1).map(y=>[y,o.g(y)/o.g(o.y0),o.m(y)/o.m(o.y0)]).filter(p=>!isNaN(p[1])&&!isNaN(p[2])); o.end=o.pts[o.pts.length-1]; o.fair=o.g(o.y0)*o.end[2]; o.ratio=o.pts.map(p=>[p[0],p[1]/p[2]]); o.rmin=o.ratio.reduce((a,b)=>b[1]<a[1]?b:a); o.rmax=o.ratio.reduce((a,b)=>b[1]>a[1]?b:a); });
-$('#monLede').textContent=`Podem construir un escenari en què l’or creixi en la mateixa proporció que la massa monetària. És una comparació aritmètica, no una estimació del preu just ni una relació causal demostrada. Als Estats Units, des del 1971 els diners s’han multiplicat per ${fmt(MON.us.end[2],0)} i l’or per ${fmt(MON.us.end[1],0)}. Si hagués crescut com els diners, la mitjana d’una unça el ${UY} seria d’uns ${fmt(Math.round(MON.us.fair/10)*10)} $, davant dels ${fmt(gU(UY))} $ observats.`;
 let mReg='us';
 function drawMon(shown){
   const svg=d3.select('#mon'); const [W,H]=sizeOf(svg,697,.58,290,420); const t=18,b=24,rp=W<500?84:116;
   const o=MON[mReg];
+  $('#monLede').textContent=`Entre el ${o.y0} i el ${o.y1}, la quantitat de diners (${o.mn}) es va multiplicar per ${fmt(o.end[2],1)} i el preu de l’or, per ${fmt(o.end[1],1)}. Si l’unça s’hagués encarit al mateix ritme que creixien els diners, hauria costat uns ${fmt(o.fair)} ${o.cur} el ${o.y1}. El preu mitjà observat va ser de ${fmt(o.g(o.y1))} ${o.cur}.`;
   const x=d3.scaleLinear().domain([o.y0,o.y1]).range([0,W-rp]); const ymax=d3.max(o.pts,p=>Math.max(p[1],p[2]));
   const y=d3.scaleLog().base(2).domain([.5,Math.pow(2,Math.ceil(Math.log2(ymax)))]).range([H-b,t]);
   yGrid(svg,y,0,W-rp,d3.range(0,Math.log2(y.domain()[1])+1).map(i=>2**i).filter((v,i,a)=>a.length<9||i%2===0),v=>v===1?String(o.y0):'×'+fmt(v));
@@ -233,7 +233,7 @@ function drawMon(shown){
   const d1=svg.append('circle').attr('r',4).attr('fill',RED).style('display','none'), d2=svg.append('circle').attr('r',4).attr('fill',INK).style('display','none');
   const R0=`<span class="m">Toca el gràfic.</span> On la franja és ampla, l’or s’ha allunyat dels diners. El punt més car respecte dels diners va ser el ${o.rmax[0]}; el més barat, el ${o.rmin[0]}.`;
   crosshair(svg,x,t,H-b,xv=>{ const p=nearest(o.pts,xv); d1.style('display',null).attr('cx',x(p[0])).attr('cy',y(p[1])); d2.style('display',null).attr('cx',x(p[0])).attr('cy',y(p[2]));
-    const r=p[1]/p[2]; $('#rMon').innerHTML=`<b>${p[0]}</b>, respecte del ${o.y0}: or ×${fmt(p[1],1)}, diners ×${fmt(p[2],1)}. <span class="m">L’or ${r>=1?`va ${fmt(r,1)} vegades per davant`:`va ${fmt(1/r,1)} vegades per darrere`} dels diners.</span>`; return p[0]; },
+    const r=p[1]/p[2]; $('#rMon').innerHTML=`<b>${p[0]}</b>, respecte del ${o.y0}: or ×${fmt(p[1],1)}, diners ×${fmt(p[2],1)}. <span class="m">L’índex de l’or és un ${pct(Math.abs(r-1),1)} ${r>=1?"superior":"inferior"} al dels diners.</span>`; return p[0]; },
     ()=>{ d1.style('display','none'); d2.style('display','none'); $('#rMon').innerHTML=R0; });
   $('#rMon').innerHTML=R0;
   $('#monNote').textContent= mReg==='us' ? `Mitjanes anuals, ${o.y0} = 1, escala logarítmica. Or: Banc Mundial. Diners: M2 dels Estats Units (efectiu, comptes i dipòsits d’estalvi), Reserva Federal (FRED).` : `Mitjanes anuals, ${o.y0} = 1, escala logarítmica. Or en euros: Banc Mundial i BCE. Diners: M3 de la zona euro (BCE).`;
@@ -245,7 +245,7 @@ const HY=d3.range(1971,UY+1), realG=y=>gU(y)/USC.get(y);
 const CELLS=[]; HY.forEach(a=>HY.forEach(b=>{ if(b>a){ const tot=realG(b)/realG(a); CELLS.push({a,b,tot,ann:Math.pow(tot,1/(b-a))-1}); } }));
 const lossLong=CELLS.filter(c=>c.tot<1).reduce((m,c)=>c.b-c.a>m.b-m.a?c:m,{a:0,b:0});
 const shareLoss10=(()=>{ const c=CELLS.filter(c=>c.b-c.a===10); return c.filter(x=>x.tot<1).length/c.length; })();
-$('#heatLede').textContent=`Cada quadret és el que hauries guanyat o perdut, descomptant la inflació, comprant or al preu mitjà d’un any (eix vertical esquerre) i venent-lo al preu mitjà d’un altre (eix horitzontal inferior). En vermell, guanys; en gris, pèrdues. De tots els períodes de deu anys des del 1971, en un ${pct(shareLoss10,0)} l’or va perdre poder de compra. La comparació entre mitjanes anuals més distant que acaba amb pèrdues va del ${lossLong.a} al ${lossLong.b}: ${lossLong.b-lossLong.a} anys.`;
+$('#heatLede').textContent=`En un ${pct(shareLoss10,0)} dels períodes de deu anys que podem comparar entre el 1971 i el ${UY}, l’or va perdre poder de compra. El període més llarg que va acabar amb pèrdues va durar ${lossLong.b-lossLong.a} anys, del ${lossLong.a} al ${lossLong.b}.`;
 function drawHeat(shown){
   const svg=d3.select('#heat'); const W=pw(svg,640), n=HY.length, lw=W<500?26:34, s=(W-lw)/(n-1), H=s*(n-1)+26;
   svg.attr('viewBox',`0 0 ${W} ${H}`).attr('width',W).attr('height',H); svg.selectAll('*').remove();
@@ -255,7 +255,7 @@ function drawHeat(shown){
   svg.node()._rv=()=>cells.transition().delay(c=>RM?0:(c.b-c.a)*25).duration(300).attr('opacity',1);
   HY.filter(v=>v%10===0||v===1971).forEach(v=>{ if(v<HY[n-1]) svg.append('text').attr('class','ax').attr('x',lw-4).attr('y',cy(v)+s/2).attr('dy','.35em').attr('text-anchor','end').text(W<500?"’"+String(v).slice(2):v);
     if(v>HY[0]) svg.append('text').attr('class','ax').attr('x',cx(v)+s/2).attr('y',H-8).attr('text-anchor','middle').text(W<500?"’"+String(v).slice(2):v); });
-  svg.append('text').attr('class','ax').attr('x',W).attr('y',12).attr('text-anchor','end').text('any de compra ↓ · any de venda →');
+  svg.append('text').attr('class','ax').attr('x',W).attr('y',12).attr('text-anchor','end').text('compra ↑ · venda →');
   const hl=svg.append('rect').attr('fill','none').attr('stroke',INK).attr('stroke-width',1.5).style('display','none');
   const R0='<span class="m">Toca un quadret.</span>';
   const pick=e=>{ const [px,py]=d3.pointer(e,svg.node()); const b=Math.round((px-lw)/s-.5)+HY[1], a=HY[n-2]-Math.round(py/s-.5); const c=CELLS.find(c=>c.a===a&&c.b===b); if(!c){ return; }
@@ -271,7 +271,7 @@ let pk=0; const DD=HY.map(y=>{ const r=realG(y); pk=Math.max(pk,r); return [y,r/
 const ddMin=DD.reduce((a,b)=>b[1]<a[1]?b:a);
 const rec=DD.find(d=>d[0]>1980&&realG(d[0])>=realG(1980));
 $('#ddTitle').textContent= rec ? `Qui va comprar or el 1980 va trigar ${rec[0]-1980} anys a recuperar el poder de compra` : `Qui va comprar or el 1980 encara no ha recuperat el poder de compra`;
-$('#ddLede').textContent=`El gràfic mostra quant per sota del seu màxim anterior estava el preu real de l’or cada any. El ${ddMin[0]}, una unça comprava un ${pct(-ddMin[1],0)} menys que el 1980. La recuperació es calcula amb mitjanes anuals, sense costos: no indica el primer dia que es va recuperar aquell nivell. L’or pot passar una generació sencera perdent poder de compra i no en garanteix la protecció futura.`;
+$('#ddLede').textContent=`El ${ddMin[0]}, amb una unça d’or es podia comprar un ${pct(-ddMin[1],0)} menys que el 1980. La línia mesura cada any a quina distància es trobava l’or del preu més alt que havia assolit fins aleshores, un cop descomptada la inflació dels Estats Units.`;
 function drawDd(shown){
   const svg=d3.select('#dd'); const [W,H]=sizeOf(svg,697,.42,220,320); const t=14,b=24;
   const x=d3.scaleLinear().domain([1971,UY]).range([0,W]); const y=d3.scaleLinear().domain([-1,0]).range([H-b,t]);
@@ -291,7 +291,7 @@ function drawDd(shown){
 }
 
 /* ---------- tancament ---------- */
-$('#close1').textContent=`Entre el ${MON.eu.y0} i el ${MON.eu.y1}, els diners de la zona euro s’han multiplicat per ${fmt(MON.eu.end[2],1)} i l’or en euros per ${fmt(MON.eu.end[1],1)}. Aquests augments no demostren quina part de la pujada de l’or es deu a la creació de diners. El moment de partida també importa: el 2000 l’or era a prop del mínim real de les últimes dècades, i el ${UY} va registrar la mitjana anual real més alta d’aquesta sèrie. En l’escenari aritmètic que fa créixer l’or exactament com M3 des del ${MON.eu.y0}, la mitjana d’una unça el ${MON.eu.y1} seria d’uns ${fmt(Math.round(MON.eu.fair/10)*10)} €, davant dels ${fmt(gE(MON.eu.y1))} € observats.`;
+$('#close1').textContent=`Entre el ${MON.eu.y0} i el ${MON.eu.y1}, el preu de l’or en euros es va multiplicar per ${fmt(MON.eu.end[1],1)}. Per a qui ja tenia or, aquest encariment va fer que calgués vendre’n menys per pagar un pis. Per a qui cobrava en euros, també va fer que cada nòmina comprés menys or.`;
 
 Comu.boot([drawDual,drawBox,drawSalOz,drawFlat,drawReal,drawMon,drawHeat,drawDd],
   [['dual'],['box'],['salOz'],['real'],['mon'],['heat',.2],['dd']],

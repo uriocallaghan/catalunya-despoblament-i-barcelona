@@ -29,7 +29,8 @@ fs.writeFileSync(new URL('nus.json', dir), JSON.stringify(out));
 // Xifres clau per revisar
 const H = Object.fromEntries(hab.map(r => [r[0], r]));
 const acab = y => H[y][2] + H[y][3];
-for (let i = 1; i < pop.length; i++) { const [a, pa] = pop[i - 1], [b, pb] = pop[i]; let s = 0; for (let y = a + 1; y <= b; y++) s += acab(y);
-  console.log(`${a}–${b}: +${pb - pa} habitants, ${s} habitatges acabats, ${((pb - pa) / s).toFixed(2)} per habitatge`); }
+// Els dos recomptes són de l’1 de gener. L’últim any complet és b − 1.
+for (let i = 1; i < pop.length; i++) { const [a, pa] = pop[i - 1], [b, pb] = pop[i]; let s = 0; for (let y = a; y < b; y++) s += acab(y);
+  console.log(`${a}–${b}: ${pb >= pa ? '+' : ''}${pb - pa} habitants, ${s} habitatges acabats, ${((pb - pa) / s).toFixed(2)} per habitatge`); }
 console.log('acabats a Catalunya', [1991, 2006, 2008, 2013, 2015, 2025].map(y => `${y}: ${acab(y)}`).join(', '));
 console.log('mida', JSON.stringify(out).length, 'bytes');

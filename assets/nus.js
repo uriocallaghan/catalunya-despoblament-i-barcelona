@@ -15,10 +15,12 @@ const M=v=>fmt(v/1e6,2);
 $('#upd').textContent=`Dades fins al ${HL}`;
 
 /* =========== 1. HABITANTS PER HABITATGE NOU =========== */
-const PER=N.pop.slice(1).map((p,i)=>{ const [a,pa]=N.pop[i], [b,pb]=p, h=sumY(acabCat,a+1,b); return {a,b,dp:pb-pa,h,r:(pb-pa)/h}; });
+// Els dos recomptes són de l’1 de gener. Incloem l’any inicial i excloem el final.
+const PER=N.pop.slice(1).map((p,i)=>{ const [a,pa]=N.pop[i], [b,pb]=p, h=sumY(acabCat,a,b-1); return {a,b,dp:pb-pa,h,r:(pb-pa)/h}; });
 const P0=PER[0], PL=PER[PER.length-1];
-$('#h1').textContent=`Entre el ${PL.a} i el ${PL.b}, Catalunya ha guanyat ${fmt(PL.r,0)} habitants per cada habitatge nou.`;
-$('#lead').textContent=`Entre el ${P0.a} i el ${P0.b} n’era ${Math.round(P0.r)===1?'un':fmt(P0.r,0)}: la població creixia i es construïa al mateix ritme. Ara Catalunya torna a créixer molt, ${fmt(Math.round(PL.dp/1000))}.000 persones en ${PL.b-PL.a} anys, però només s’hi han acabat ${fmt(PL.h)} habitatges. La gent nova ha de cabre en els pisos que ja hi havia.`;
+$('#h1').textContent=`Entre el ${PL.a} i el ${PL.b}, Catalunya va guanyar ${fmt(PL.r,1)} habitants per cada habitatge acabat.`;
+$('#lead').textContent=`L’1 de gener del ${PL.b} a Catalunya hi vivien ${fmt(PL.dp)} persones més que el mateix dia del ${PL.a}. En aquell interval es van acabar ${fmt(PL.h)} habitatges. Entre el ${P0.a} i el ${P0.b}, l’augment de població havia estat d’${fmt(P0.r,1)} habitants per habitatge acabat.`;
+$('#leadDetail').textContent=`Els deu quadrats vermells es mantenen fixos perquè puguis comparar períodes. Com més punts negres hi ha, més ha crescut la població en relació amb l’obra nova. Per saber quants pisos fan falta també cal mirar quantes persones viuen juntes i quins habitatges ja construïts estan disponibles.`;
 let per=PER.length-1;
 $('#perSeg').innerHTML=PER.map((p,i)=>`<button data-pe="${i}" aria-pressed="${i===per}">${p.a}–${String(p.b).slice(2)}</button>`).join('');
 const pSvg=d3.select('#per');
@@ -44,10 +46,11 @@ seg('pe',v=>{ perUser=true; per=+v; paintPer(); });
 /* =========== 2. LA CONSTRUCCIÓ =========== */
 const CMAX=HY.reduce((p,c)=>acabCat(c)>acabCat(p)?c:p), CMIN=HY.filter(y=>y>CMAX).reduce((p,c)=>acabCat(c)<acabCat(p)?c:p);
 const pMax=HY.reduce((p,c)=>H[c].cp>H[p].cp?c:p), avg90=d3.mean(d3.range(1991,2001),acabCat);
-const cost0=bv('cost_construccio',2021), costL=bLast('cost_construccio');
+const costL=bLast('cost_construccio');
 $('#buildTitle').textContent=`El ${CMAX} es van acabar ${fmt(acabCat(CMAX))} habitatges a Catalunya. El ${HL}, ${fmt(acabCat(HL))}.`;
-$('#buildLede').textContent=`Després de la bombolla, la construcció es va aturar gairebé del tot: el ${CMIN} se’n van acabar ${fmt(acabCat(CMIN))}. S’ha refet a poc a poc, però el ${HL} encara és ${fmt(acabCat(CMAX)/acabCat(HL),1)} vegades per sota del màxim i menys de la meitat de la mitjana dels anys noranta (${fmt(Math.round(avg90/100)*100)} l’any). L’habitatge protegit, que el ${pMax} va arribar a ${fmt(H[pMax].cp)}, el ${HL} va ser de ${fmt(H[HL].cp)}. I construir és més car: l’índex de costos de la construcció és un ${pct(costL[1]/cost0-1,0)} més alt que el 2021.`;
-$('#buildNote').textContent=`Cada quadrat és mil habitatges acabats en un any. Habitatge lliure: estimació del Ministeri d’Habitatge i Agenda Urbana. Protegit: qualificacions definitives. Costos: índex de costos de la construcció d’edificis, mà d’obra i materials (base 2021), mitjana del ${costL[0]}, Espanya.`;
+$('#buildLede').textContent=`Després del màxim del ${CMAX}, la construcció va caure fins als ${fmt(acabCat(CMIN))} habitatges acabats el ${CMIN}. El ${HL} ja se n’acabaven més, però el total encara quedava un ${pct(1-acabCat(HL)/acabCat(CMAX),0)} per sota del màxim. Entre el 1991 i el 2000, la mitjana havia estat de ${fmt(avg90)} l’any.`;
+$('#buildLedeDetail').textContent=`Dels habitatges acabats el ${HL}, ${fmt(H[HL].cp)} eren protegits. El màxim d’aquesta categoria havia estat de ${fmt(H[pMax].cp)} el ${pMax}. Al conjunt d’Espanya, l’índex que mesura el cost de la mà d’obra i dels materials per construir edificis va pujar un ${pct(costL[1]/bv("cost_construccio",2021)-1,1)} entre el 2021 i el ${costL[0]}.`;
+$('#buildNote').textContent=`Cada quadrat representa uns mil habitatges. El Ministeri d’Habitatge i Agenda Urbana estima quants habitatges lliures s’acaben i compta els protegits quan reben la qualificació definitiva. Les obres iniciades poden acabar-se en anys posteriors. L’índex de costos prové del Banc d’Espanya.`;
 let by=HL, bTimer=null;
 const bSvg=d3.select('#build');
 function drawBuild(){
@@ -75,8 +78,9 @@ $('#buildPlay').addEventListener('click',playBuild);
 const LL=B.llars_milers, LY=N.bde.llars_milers.map(p=>p[0]).filter(y=>H[y]), LY0=LY[0], LYL=LY[LY.length-1];
 const HHP=[[LY0,2008,'bombolla'],[2008,2014,'crisi'],[2014,2021,'recuperació'],[2021,LYL,'ara']].map(([a,b,n])=>({a,b,n,l:(LL.get(b)-LL.get(a))*1000,h:sumY(acabEs,a+1,b)}));
 const hL=HHP[HHP.length-1], h0=HHP[0];
-$('#hhTitle').textContent=`Des del ${hL.a}, Espanya ha sumat ${M(hL.l)} milions de llars i ha acabat ${M(hL.h)} milions d’habitatges`;
-$('#hhLede').textContent=`És a dir, ${fmt(hL.l/hL.h,1)} llars noves per cada habitatge nou. Per al preu, més que les persones compten les llars: cada habitatge n’acull una. Durant la bombolla va passar al revés: entre el ${h0.a+1} i el ${h0.b} es van acabar ${M(h0.h)} milions d’habitatges per ${M(h0.l)} milions de llars noves. Aquell excedent es va anar absorbint durant la crisi i la recuperació; des del 2022, la diferència s’ha girat.`;
+$('#hhTitle').textContent=`A Espanya, entre el ${hL.a+1} i el ${hL.b}, hi va haver ${fmt(hL.l/hL.h,1)} llars més per cada habitatge acabat`;
+$('#hhLede').textContent=`Una persona que viu sola forma una llar, igual que una família que comparteix pis. Si algú s’emancipa i se’n va a viure sol, el nombre de llars augmenta encara que la població sigui la mateixa. Per això aquí comparem l’augment net de llars amb l’obra nova.`;
+$('#hhLedeDetail').textContent=`Entre el ${h0.a+1} i el ${h0.b} es van acabar ${M(h0.h)} milions d’habitatges i el nombre de llars va augmentar en ${M(h0.l)} milions. En l’últim període la relació es va invertir. Es van acabar ${fmt(hL.h)} habitatges i el nombre de llars va augmentar en ${fmt(hL.l)}. Compara les dues barres de cada període, perquè els períodes tenen durades diferents.`;
 function drawHh(shown){
   const svg=d3.select('#hh'); const [W,Ht]=sizeOf(svg,697,.5,260,360); const t=24,b=40;
   const x=d3.scaleBand().domain(HHP.map((d,i)=>i)).range([0,W]).paddingInner(.3).paddingOuter(.1), xi=d3.scaleBand().domain([0,1]).range([0,x.bandwidth()]).padding(.08);
@@ -101,8 +105,9 @@ function drawHh(shown){
 /* =========== 4. CRÈDIT I PREU =========== */
 const PRI=N.bde.preu_renda_anys, CRE=N.bde.credit_habitatge_pib;
 const cMax=bMax('credit_habitatge_pib'), cL=bLast('credit_habitatge_pib'), prMax=bMax('preu_renda_anys'), prMin=bMin('preu_renda_anys',2009), prL=bLast('preu_renda_anys');
-$('#credTitle').textContent=`El deute per comprar habitatge ha baixat del ${fmt(cMax[1],0)}% al ${fmt(cL[1],0)}% del PIB. El preu, en anys de renda, torna a pujar.`;
-$('#credLede').textContent=`Durant la bombolla, el preu i el deute hipotecari van créixer junts: el pis va arribar a costar ${fmt(prMax[1],1)} anys de la renda bruta de la llar mediana el ${prMax[0]}, i el saldo de les hipoteques, el ${fmt(cMax[1],0)}% del PIB el ${cMax[0]}. Des del ${prMin[0]}, el preu ha tornat a pujar, de ${fmt(prMin[1],1)} a ${fmt(prL[1],1)} anys de renda el ${prL[0]}, mentre que el deute hipotecari, en proporció a l’economia, ha baixat a menys de la meitat. Aquesta pujada no ve, com la del 2007, d’un endeutament creixent de les famílies.`;
+$('#credTitle').textContent=`L’habitatge torna a encarir-se en relació amb els ingressos, mentre el deute perd pes en l’economia`;
+$('#credLede').textContent=`El gràfic superior mostra quants anys de renda bruta d’una llar equivalen al preu d’un habitatge a Espanya. Després d’arribar a ${fmt(prMax[1],1)} anys el ${prMax[0]}, la xifra va baixar fins als ${fmt(prMin[1],1)} el ${prMin[0]}. El ${prL[0]} ja tornava a ser de ${fmt(prL[1],1)} anys.`;
+$('#credLedeDetail').textContent=`A sota, el deute pendent de les llars per comprar habitatge es compara amb el producte interior brut (PIB). Va passar del ${fmt(cMax[1],1)}% del PIB el ${cMax[0]} al ${fmt(cL[1],1)}% el ${cL[0]}. Aquesta proporció pot baixar tant perquè s’amortitzen préstecs com perquè creix l’economia.`;
 function drawCred(shown){
   const svg=d3.select('#cred'); const [W,Ht]=sizeOf(svg,697,.72,380,520); const rp=W<500?44:60, gap=44, t=30;
   const ph=(Ht-t-gap-24)/2, y1t=t, y1b=t+ph, y2t=y1b+gap, y2b=y2t+ph;
@@ -130,9 +135,10 @@ function drawCred(shown){
 
 /* =========== 5. TIPUS: LA QUOTA I EL PREU =========== */
 const ESF=N.bde.esforc_teoric;
-const yA=2000, yB=bMin('tipus_hipoteca',2009)[0], tMax=bMax('tipus_hipoteca',2022), esMax=bMax('esforc_teoric',2000,2010), esMin=bMin('esforc_teoric',2009,2021), esL=bLast('esforc_teoric'), es2=bMax('esforc_teoric',2022);
-$('#rateTitle').textContent=`El ${yB} el pis costava ${fmt(bv('preu_renda_anys',yB),1)} anys de renda, i el ${yA}, ${fmt(bv('preu_renda_anys',yA),1)}. La quota del primer any, en canvi, s’emportava el mateix: un ${fmt(bv('esforc_teoric',yB),0)}% de la renda.`;
-$('#rateLede').textContent=`La diferència la fan els tipus d’interès. El ${yA}, una hipoteca nova pagava de mitjana un ${fmt(bv('tipus_hipoteca',yA),1)}%; el ${yB}, un ${fmt(bv('tipus_hipoteca',yB),1)}%. Els tipus baixos van fer pagable un preu més alt. Quan el ${tMax[0]} van pujar al ${fmt(tMax[1],1)}%, la quota del primer any va passar del ${fmt(esMin[1],0)}% al ${fmt(es2[1],0)}% de la renda sense que el preu baixés. El ${esL[0]}, ${fmt(esL[1],0)}%. En plena bombolla, el ${esMax[0]}, va arribar al ${fmt(esMax[1],0)}%.`;
+const yA=2000, yB=bMin('tipus_hipoteca',2009)[0], esL=bLast('esforc_teoric'), es2=bMax('esforc_teoric',2022);
+$('#rateTitle').textContent=`Com pot ser que un pis més car s’endugui la mateixa part dels ingressos en quotes?`;
+$('#rateLede').textContent=`El ${yA}, comprar un habitatge a Espanya costava l’equivalent a ${fmt(bv("preu_renda_anys",yA),1)} anys de renda familiar. El ${yB} ja en costava ${fmt(bv("preu_renda_anys",yB),1)}. Tot i així, en tots dos casos les quotes del primer any d’una hipoteca representaven prop del ${fmt(bv("esforc_teoric",yB),0)}% de la renda.`;
+$('#rateLedeDetail').textContent=`El tipus mitjà de les hipoteques noves va baixar del ${fmt(bv("tipus_hipoteca",yA),1)}% a l’${fmt(bv("tipus_hipoteca",yB),1)}%. Amb menys interessos, la mateixa quota permet finançar més diners. També hi influeix el termini del préstec. El ${es2[0]}, amb els tipus al ${fmt(bv("tipus_hipoteca",es2[0]),1)}%, l’esforç va arribar al ${fmt(es2[1],1)}% de la renda. El ${esL[0]} era del ${fmt(esL[1],1)}%.`;
 let rMode='esf';
 function drawRate(shown){
   const svg=d3.select('#rate'); const [W,Ht]=sizeOf(svg,697,.56,280,400); const t=18,b=24,rp=W<500?52:70;
@@ -160,8 +166,9 @@ seg('rm',v=>{ rMode=v; drawRate({rate:true}); });
 /* =========== 6. EL PIS COM A INVERSIÓ =========== */
 const YI=N.bde.rendibilitat_lloguer.filter(p=>bv('diposit_1_2_anys',p[0])!=null).map(p=>({y:p[0],r:p[1],d:bv('diposit_1_2_anys',p[0])}));
 const yg=YI.reduce((p,c)=>c.r-c.d>p.r-p.d?c:p), yL=YI[YI.length-1];
-$('#yieldTitle').textContent=`El ${yg.y}, un pis llogat rendia un ${fmt(yg.r,1)}% brut l’any. Un dipòsit, un ${fmt(yg.d,2)}%.`;
-$('#yieldLede').textContent=`Amb els tipus a zero, guardar estalvis al banc no rendia gairebé res, i comprar un pis per llogar-lo rendia molt més, sense comptar que el pis també es revalorava. Per a qui tenia estalvis o patrimoni, l’habitatge es va convertir en la inversió òbvia, i aquesta demanda competeix amb la de qui busca on viure. El ${yL.y} la distància s’ha escurçat: ${fmt(yL.r,1)}% del lloguer davant d’un ${fmt(yL.d,1)}% del dipòsit.`;
+$('#yieldTitle').textContent=`Quan va ser més gran la diferència entre el rendiment del lloguer i el d’un dipòsit?`;
+$('#yieldLede').textContent=`A Espanya, la distància màxima es va registrar el ${yg.y}. El lloguer anual equivalia a l’${fmt(yg.r,1)}% del valor de l’habitatge i els dipòsits nous a més d’un any i fins a dos oferien un ${fmt(yg.d,2)}%. La franja ombrejada mostra la diferència entre els dos percentatges.`;
+$('#yieldLedeDetail').textContent=`El ${yL.y}, per cada cent euros invertits, el lloguer generava ${fmt(yL.r,2)} € bruts l’any i el dipòsit, ${fmt(yL.d,2)} €. Per saber què queda al propietari caldria restar-hi despeses com les reparacions i tenir en compte els mesos sense llogater. El valor del pis també pot pujar o baixar.`;
 function drawYield(shown){
   const svg=d3.select('#yield'); const [W,Ht]=sizeOf(svg,697,.52,260,380); const t=18,b=24,rp=W<500?84:120;
   const x=d3.scaleLinear().domain([YI[0].y,yL.y]).range([0,W-rp]), y=d3.scaleLinear().domain([0,10]).range([Ht-b,t]);
@@ -185,8 +192,9 @@ function drawYield(shown){
 const CN={'Netherlands':'Països Baixos','Austria':'Àustria','Denmark':'Dinamarca','United Kingdom (England)':'Anglaterra','France':'França','Ireland':'Irlanda','Finland':'Finlàndia','Belgium':'Bèlgica','Germany':'Alemanya','Italy':'Itàlia','Spain':'Espanya','Portugal':'Portugal'};
 const SOC=N.social.filter(r=>CN[r[0]]).map(r=>({k:r[0],n:CN[r[0]],y:r[1],v:r[2]})).sort((a,b)=>b.v-a.v);
 const sNL=SOC[0], sES=SOC.find(s=>s.k==='Spain'), sDE=SOC.find(s=>s.k==='Germany'), sFR=SOC.find(s=>s.k==='France');
-$('#socTitle').textContent=`De cada 100 habitatges, als ${sNL.n} ${fmt(Math.round(sNL.v))} són de lloguer social. A Espanya, ${fmt(Math.round(sES.v))}.`;
-$('#socLede').textContent=`Un parc gran de lloguer social, amb preus lligats als ingressos, dona alternativa a qui no pot pagar el mercat i en treu pressió. Espanya va construir molt habitatge protegit, però sobretot de venda i amb una protecció que caducava, de manera que bona part ha acabat al mercat lliure. Amb un ${fmt(sES.v,1)}% del parc, és dels països de l’OCDE amb menys lloguer social: Alemanya en té el ${fmt(sDE.v,1)}% i França, el ${fmt(sFR.v,0)}%.`;
+$('#socTitle').textContent=`El lloguer social representa un ${fmt(sES.v,1)}% dels habitatges a Espanya`;
+$('#socLede').textContent=`Dels cent quadrats de cada país, els vermells representen els habitatges de lloguer social. A Espanya n’hi havia aproximadament un de cada cent el ${sES.y}. Als Països Baixos, el ${sNL.y}, n’hi havia ${fmt(sNL.v)}. El recompte inclou tot el parc d’habitatges, també els de propietat.`;
+$('#socLedeDetail').textContent=`A Alemanya el lloguer social representa un ${fmt(sDE.v,1)}% del parc i a França, un ${fmt(sFR.v,1)}%. Les xifres donen una idea de les alternatives al lloguer de mercat. Només una part d’aquests pisos queda disponible cada any per a les famílies que en busquen.`;
 $('#soc').innerHTML=SOC.map(s=>{ const n=Math.round(s.v), GD=11, w=10*GD;
   const sq=d3.range(100).map(i=>`<rect x="${(i%10)*GD+1}" y="${Math.floor(i/10)*GD+1}" width="${GD-2}" height="${GD-2}" rx="1.5" fill="${LAND}" data-on="${i<n?1:0}"/>`).join('');
   return `<div class="gc"><h3${s.k==='Spain'?' style="color:var(--red)"':''}>${s.n}</h3><div class="pc">${fmt(s.v,s.v<10?1:0)}%</div><div class="yrs">del parc (${s.y})</div><svg width="${w}" height="${w}" viewBox="0 0 ${w} ${w}" aria-hidden="true">${sq}</svg></div>`; }).join('');
@@ -197,8 +205,9 @@ $('#rSoc').innerHTML=`Cada quadrat és un habitatge de cada cent. <span class="m
 const AG=[['15 to 29 years','15–29 anys',R[3]],['30 to 49 years','30–49 anys',RED],['50 to 64 years','50–64 anys',MUTED],['65 or more years','65 anys o més',INK]];
 const tSer=(age,mode)=>{ const T=N.ten[age]; if(mode!=='own') return T[mode]; const a=new Map(T['Own outright']); return T['Owner with mortgage'].map(([y,v])=>[y,v+a.get(y)]); };
 const rp30=tSer('30 to 49 years','Rent (private)'), o30=tSer('30 to 49 years','own'), o65=tSer('65 or more years','own');
-$('#tenTitle').textContent=`A Espanya, la gent de 30 a 49 anys que viu de lloguer privat ha passat del ${fmt(rp30[0][1],0)}% al ${fmt(rp30[rp30.length-1][1],0)}%`;
-$('#tenLede').textContent=`Entre el ${rp30[0][0]} i el ${rp30[rp30.length-1][0]}, a l’edat en què abans es comprava el primer pis. En el mateix temps, la part d’aquesta franja que viu en un habitatge de propietat ha baixat del ${fmt(o30[0][1],0)}% al ${fmt(o30[o30.length-1][1],0)}%, mentre que entre els més grans de 65 anys gairebé no s’ha mogut (${fmt(o65[o65.length-1][1],0)}%). Qui ja tenia casa abans de la pujada la conserva; qui arriba ara, cada cop més, lloga.`;
+$('#tenTitle').textContent=`A Espanya creix el lloguer privat entre les persones de 30 a 49 anys`;
+$('#tenLede').textContent=`El ${rp30[0][0]}, un ${fmt(rp30[0][1],1)}% de les persones de 30 a 49 anys vivia en un pis de lloguer privat. El ${rp30.at(-1)[0]}, la proporció era del ${fmt(rp30.at(-1)[1],1)}%. En la mateixa franja d’edat, el percentatge que vivia en un habitatge de propietat va baixar del ${fmt(o30[0][1],1)}% al ${fmt(o30.at(-1)[1],1)}%.`;
+$('#tenLedeDetail').textContent=`Entre les persones de 65 anys o més, el ${fmt(o65.at(-1)[1],1)}% vivia en un habitatge de propietat l’últim any. Cada línia compara persones de la mateixa franja d’edat en anys diferents. Per exemple, qui tenia 49 anys al començament de la sèrie ja forma part d’un altre grup al final.`;
 let tMode='Rent (private)';
 function drawTen(shown){
   const svg=d3.select('#ten'); const [W,Ht]=sizeOf(svg,697,.54,270,390); const t=18,b=24,rp=W<500?96:124;
@@ -219,11 +228,12 @@ function drawTen(shown){
 seg('tn',v=>{ tMode=v; drawTen({ten:true}); });
 
 /* =========== 9. SOBRECÀRREGA =========== */
-const TN=[['RENT_MKT','Lloga a preu de mercat'],['RENT_FR','Lloga a preu reduït'],['OWN_ML','Propietari amb hipoteca'],['OWN_NL','Propietari sense hipoteca']];
+const TN=[['RENT_MKT','Lloguer de mercat'],['RENT_FR','Lloguer reduït o gratuït'],['OWN_ML','Propietat amb hipoteca'],['OWN_NL','Propietat sense hipoteca']];
 const ob=(g,k,y)=>{ const s=(N.sob[g]||{})[k]; const p=s&&s.find(p=>p[0]===y); return p?p[1]:null; };
 const OY=N.sob.ES.RENT_MKT.map(p=>p[0]), OYL=OY[OY.length-1], obMax=N.sob.ES.RENT_MKT.reduce((p,c)=>c[1]>p[1]?c:p);
-$('#obTitle').textContent=`De cada 100 persones que lloguen a preu de mercat, ${fmt(Math.round(ob('ES','RENT_MKT',OYL)))} destinen més del 40% de la renda a l’habitatge. Dels propietaris sense hipoteca, ${fmt(Math.round(ob('ES','OWN_NL',OYL)))}.`;
-$('#obLede').textContent=`És la dada d’Espanya del ${OYL}. El preu alt pesa sobretot sobre qui encara no té casa: entre els llogaters a preu de mercat, la proporció va arribar al ${fmt(obMax[1],1)}% el ${obMax[0]} i a la Unió Europea, el ${OYL}, era del ${fmt(ob('EU27_2020','RENT_MKT',OYL),1)}%. Entre els propietaris, sobretot els que ja tenen el pis pagat, la sobrecàrrega gairebé no existeix.`;
+$('#obTitle').textContent=`Quantes persones viuen en llars que gasten més del 40% dels ingressos en habitatge?`;
+$('#obLede').textContent=`A Espanya, el ${OYL}, superaven aquest llindar ${fmt(ob("ES","RENT_MKT",OYL))} de cada cent persones que vivien de lloguer a preu de mercat. Entre les que vivien en un habitatge de propietat sense hipoteca, eren ${fmt(ob("ES","OWN_NL",OYL))} de cada cent. Els cercles vermells mostren la proporció dins de cada grup.`;
+$('#obLedeDetail').textContent=`Entre els llogaters a preu de mercat, la sobrecàrrega va arribar al ${fmt(obMax[1],1)}% el ${obMax[0]}. Per interpretar la diferència amb les llars hipotecades cal saber què es compta. Eurostat hi inclou tot el lloguer, però de la quota hipotecària només en compta els interessos. La part que retorna el capital queda fora del càlcul.`;
 let oy=OYL, obShown=false;
 $('#obT').min=OY[0]; $('#obT').max=OYL; $('#obT').value=oy;
 $('#ob').innerHTML=TN.map(([k,n])=>{ const GD=11, w=10*GD;
@@ -242,7 +252,8 @@ paintOb();
 const BI=N.bis.map(r=>({y:r[0],n:r[1],r:r[2]})), b07=BI.find(d=>d.y===2007), bL=BI[BI.length-1];
 BI.forEach(d=>{ d.nn=d.n/b07.n*100; d.rr=d.r/b07.r*100; });
 $('#realTitle').textContent= bL.rr<100 ? `Descomptant la inflació, el pis a Espanya encara val un ${pct(1-bL.rr/100,0)} menys que el 2007` : `Descomptant la inflació, el pis a Espanya ja val més que el 2007`;
-$('#realLede').textContent=`En euros de cada any, el preu ja supera el màxim de la bombolla en un ${pct(bL.nn/100-1,0)}. Però els preus de consum també han pujat, i en termes reals la pujada d’ara és més suau que la d’abans del 2007. Que el preu mitjà encara no hagi recuperat el màxim real no vol dir que comprar sigui fàcil: la barrera és l’entrada que cal reunir, i el lloguer que cal pagar mentrestant.`;
+$('#realLede').textContent=`El gràfic pren com a referència el preu mitjà de l’habitatge a Espanya el 2007 i li assigna el valor 100. El ${bL.y}, l’índex en euros de cada any era de ${fmt(bL.nn,1)}. Això vol dir que, en euros corrents, els habitatges costaven un ${pct(bL.nn/100-1,1)} més que el 2007.`;
+$('#realLedeDetail').textContent=`Mentrestant, també s’han encarit els altres béns i serveis. Si descomptem la inflació, l’índex queda en ${fmt(bL.rr,1)}. Aquest càlcul permet comparar l’habitatge amb el cost de la vida. Per valorar si una família el pot comprar també hem de saber com han canviat els seus ingressos i estalvis.`;
 let bMode='real';
 function drawBis(shown){
   const svg=d3.select('#bis'); const [W,Ht]=sizeOf(svg,697,.56,280,400); const t=18,b=24,rp=W<500?44:56;
@@ -269,8 +280,9 @@ seg('bm',v=>{ bMode=v; drawBis({bis:true}); });
 /* =========== 11. AIRBNB =========== */
 const AB=N.estudis.map(r=>({m:r[0],a:r[1],v:r[2]}));
 const abR=AB.filter(d=>d.m==='lloguer'), abP=AB.filter(d=>d.m==='preu de compra');
-$('#abTitle').textContent=`Airbnb va encarir el lloguer un ${fmt(abR[0].v,1)}% al barri mitjà de Barcelona i un ${fmt(abR[1].v,0)}% als més turístics`;
-$('#abLede').textContent=`Els pisos turístics són un fil real, però local. Un estudi amb dades de tots els barris de Barcelona estima que l’activitat d’Airbnb va fer pujar el lloguer un ${fmt(abR[0].v,1)}% de mitjana i el preu de compra un ${fmt(abP[0].v,1)}%. Als barris on més se n’hi concentren, l’efecte es multiplica: ${fmt(abR[1].v,0)}% i ${fmt(abP[1].v,0)}%. Pesa molt al centre i poc a la perifèria: no explica per si sol que el lloguer pugi a tota l’àrea metropolitana.`;
+$('#abTitle').textContent=`A Barcelona, l’efecte estimat d’Airbnb és més gran on es concentren els anuncis`;
+$('#abLede').textContent=`Un estudi publicat el 2020 estima quant haurien costat els habitatges de Barcelona sense l’activitat d’Airbnb. Per a un barri amb una activitat mitjana, els autors atribueixen a la plataforma un augment de l’${fmt(abR[0].v,1)}% dels lloguers i del ${fmt(abP[0].v,1)}% dels preus de compravenda.`;
+$('#abLedeDetail').textContent=`Al 10% de barris amb més activitat a Airbnb, l’efecte estimat puja al ${fmt(abR[1].v)}% en el lloguer i al ${fmt(abP[1].v)}% en la compravenda. Són diferències respecte de l’escenari sense Airbnb durant el període estudiat. Aplicar-les al conjunt de l’àrea metropolitana amagaria aquestes diferències locals.`;
 function drawAb(shown){
   const svg=d3.select('#ab'); const W=pw(svg,560), rh=44, lw=W<420?126:180, t=4, Ht=t+AB.length*rh+26;
   svg.attr('viewBox',`0 0 ${W} ${Ht}`).attr('width',W).attr('height',Ht).selectAll('*').remove();
@@ -278,7 +290,7 @@ function drawAb(shown){
   [0,5,10,15,20].forEach(v=>{ svg.append('line').attr('x1',x(v)).attr('x2',x(v)).attr('y1',t).attr('y2',Ht-22).attr('stroke',LINE); svg.append('text').attr('class','ax').attr('x',x(v)).attr('y',Ht-6).attr('text-anchor','middle').text(v?'+'+v+'%':'0'); });
   const g=svg.append('g').selectAll('g').data(AB).join('g').attr('transform',(d,i)=>`translate(0,${t+i*rh})`);
   g.append('text').attr('class','ax').attr('x',lw-10).attr('y',rh/2-6).attr('text-anchor','end').style('fill',INK).style('font-size','12.5px').style('font-weight',600).text(d=>d.m==='lloguer'?'Lloguer':'Preu de compra');
-  g.append('text').attr('class','ax').attr('x',lw-10).attr('y',rh/2+8).attr('text-anchor','end').style('font-size','11px').text(d=>d.a.startsWith('barri')?'barri mitjà':(W<420?'10% més turístic':'10% de barris més turístics'));
+  g.append('text').attr('class','ax').attr('x',lw-10).attr('y',rh/2+8).attr('text-anchor','end').style('font-size','11px').text(d=>d.a.startsWith('barri')?'barri mitjà':(W<420?'10% més actiu':'10% amb més activitat'));
   const bars=g.append('rect').attr('x',x(0)).attr('y',rh*.2).attr('height',rh*.6).attr('rx',2).attr('fill',d=>d.a.startsWith('barri')?R[2]:RED).attr('width',d=>shown.ab?x(d.v)-x(0):0);
   const lab=g.append('text').attr('class','lab').attr('x',d=>x(d.v)+6).attr('y',rh/2).attr('dy','.35em').text(d=>'+'+fmt(d.v,d.v<10?1:0)+'%').attr('opacity',shown.ab?1:0);
   svg.node()._rv=()=>{ bars.transition().delay((d,i)=>RM?0:i*180).duration(800).ease(d3.easeCubicOut).attr('width',d=>x(d.v)-x(0)); lab.transition().delay((d,i)=>RM?0:600+i*180).attr('opacity',1); };
@@ -286,8 +298,8 @@ function drawAb(shown){
 }
 
 /* ---------- tancament ---------- */
-$('#close1').textContent=`L’encariment no s’explica amb una sola causa. Catalunya suma gent molt més de pressa que habitatges, ${fmt(PL.r,1)} habitants per cada pis acabat entre el ${PL.a} i el ${PL.b}, i la construcció continua lluny del que era. Els tipus d’interès baixos van fer pagable un preu més alt i van convertir el pis en la inversió més rendible per a qui tenia estalvis. I quan els tipus han pujat, el preu no ha baixat: aquesta vegada no l’empeny el deute.`;
-$('#close2').textContent=`El pes recau sobre qui encara no té casa. Amb un parc de lloguer social de l’${fmt(sES.v,1)}%, qui no pot comprar ha de llogar al mercat, on ${fmt(Math.round(ob('ES','RENT_MKT',OYL)))} de cada 100 llogaters ja destinen més del 40% de la renda a l’habitatge. Els pisos turístics hi afegeixen pressió on es concentren, però el nus es fa amb tots els fils alhora, i per això cap mesura sola no el desfà.`;
+$('#close1').textContent=`A Catalunya, entre el ${PL.a} i el ${PL.b}, la població va créixer en ${fmt(PL.r,1)} persones per cada habitatge acabat. A escala espanyola, la comparació amb les llars apunta en la mateixa direcció. Quan es formen més llars que habitatges es construeixen, una part de les llars s’instal·la en pisos que ja existien.`;
+$('#close2').textContent=`Per a una família que busca pis, els interessos condicionen la quota que haurà de pagar si compra. Les famílies que lloguen a preu de mercat són les que més sovint dediquen més del 40% dels ingressos a l’habitatge. A Espanya, el ${OYL}, això afectava el ${fmt(ob("ES","RENT_MKT",OYL),1)}% de les persones d’aquest grup.`;
 
 Comu.boot([drawPer,drawBuild,drawHh,drawCred,drawRate,drawYield,drawTen,drawBis,drawAb],[['hh'],['cred'],['rate'],['yield'],['ten'],['bis'],['ab',.4]],
   ()=>{ per=0; $$('[data-pe]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pe==='0')); paintPer(true);

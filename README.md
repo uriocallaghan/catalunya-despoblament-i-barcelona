@@ -4,7 +4,7 @@
 
 🔗 https://stats.uriocallaghan.com
 
-Barcelona té tants habitants com els 843 municipis més petits de Catalunya junts, que ocupen el 90% del territori. La meitat de la població viu en municipis que ocupen l’1,6% del territori.
+Barcelona té gairebé tants habitants com els 843 municipis menys poblats de Catalunya junts, que ocupen el 90% del territori. Els 37 municipis més densos concentren el 50,2% de la població en l’1,6% del territori.
 
 ## Estructura
 

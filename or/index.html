@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Què passaria si comptéssim en or en lloc d’euros? El preu de l’habitatge, dels sous i de la cistella de la compra mesurats en or des del 2000, i per què l’or ha pujat tant.">
+<meta name="description" content="Què passaria si comptéssim en or en lloc d’euros? Compara els sous, l’habitatge i la cistella de la compra des del 2000 i descobreix com canvia el resultat segons l’any de partida.">
 <meta property="og:title" content="Mesurat en or: el preu de tot si no comptéssim en euros">
-<meta property="og:description" content="El preu de l’habitatge, dels sous i de la compra comptats en or des del 2000. I si la pujada de l’or té sentit o és qüestió de moment.">
+<meta property="og:description" content="Quantes unces d’or es podien comprar amb un sou a Catalunya? Compara els sous, l’habitatge i els preus de consum des del 2000.">
 <meta property="og:url" content="https://stats.uriocallaghan.com/or/">
 <meta property="og:type" content="article">
 <meta name="twitter:card" content="summary">
@@ -29,24 +29,27 @@
   <header>
     <h1 id="h1"></h1>
     <p class="lead" id="lead"></p>
+    <p>Tria «En or» per veure què passa quan dividim cada índex pel del preu de l’or. Si una línia baixa fins a ÷2, el seu valor en or s’ha reduït a la meitat respecte del 2000. El preu de l’or, mesurat en el mateix or, es manté constant.</p>
     <div class="seg" role="group" aria-label="Unitat de mesura">
       <button data-dual="eur" aria-pressed="true">En euros</button>
       <button data-dual="au" aria-pressed="false">En or</button>
     </div>
     <svg class="viz" id="dual" role="img" aria-label="Or, diners, habitatge, preus i sou des del 2000, comptats en euros o en or" style="max-width:697px"></svg>
     <p class="readout" id="rDual" aria-live="polite"></p>
-    <p class="note">Mitjana del 2000 = 1, escala logarítmica: cada línia horitzontal duplica o divideix per dos. «En or» vol dir el preu dividit pel preu d’una unça en euros aquell trimestre, o aquell any en el sou. Or: Banc Mundial i BCE. Diners: M3 de la zona euro (BCE). Habitatge: valor taxat de l’habitatge lliure a la província de Barcelona (Ministeri d’Habitatge). Preus: IPC de Catalunya (INE). Sou: cost salarial mensual mitjà per treballador a Catalunya, anualitzat com la mitjana dels quatre trimestres × 12 (INE); cobreix indústria, construcció i serveis, inclosa jornada parcial.</p>
+    <p class="note">Mitjana del 2000 = 1. Escala logarítmica. Mitjanes trimestrals, excepte el sou, que és anual. Or: Banc Mundial i BCE. Diners: M3 de la zona euro (BCE). Habitatge: valor taxat de l’habitatge lliure a la província de Barcelona (Ministeri d’Habitatge). Preus: IPC de Catalunya (INE). Sou: cost salarial mensual mitjà per treballador a Catalunya, anualitzat com la mitjana dels quatre trimestres × 12 (INE); cobreix indústria, construcció i serveis, inclosa jornada parcial.</p>
   </header>
 
   <section>
     <h2 id="boxTitle"></h2>
     <p id="boxLede"></p>
+    <p>Tria l’any de partida. Les dues línies comencen al gener amb el mateix poder de compra. Si la línia vermella baixa per sota de l’import inicial, vendre l’or aquell mes hauria permès comprar menys que al començament, fins i tot si l’or havia pujat en euros.</p>
     <div class="slider"><span class="yr" id="boxYr"></span><input type="range" id="boxY" step="1" aria-label="Any de compra"></div>
     <svg class="viz" id="box" role="img" aria-label="Poder de compra de 100 euros guardats en or o en bitllets des de l’any triat" style="max-width:697px"></svg>
     <div class="gkey"><span><i style="background:var(--red)"></i>100 € convertits en or</span><span><i style="background:var(--ink)"></i>100 € en bitllets</span></div>
     <p class="readout" id="rBox" aria-live="polite"></p>
     <h3 class="sub">I si haguessis començat un altre any?</h3>
     <p id="startsLede"></p>
+    <p>Totes les barres acaben el mateix mes. Les primeres compres han tingut més temps per acumular guanys o pèrdues que les últimes. Toca una barra per veure al gràfic superior el recorregut complet des de la compra.</p>
     <svg class="viz" id="starts" role="img" aria-label="Valor real avui de 100 euros posats en or el gener de cada any" style="max-width:697px"></svg>
     <p class="note">Or comprat al preu mitjà del mes de gener de cada any i valorat al preu de l’últim mes, sense comissions ni custòdia. Tot descomptant l’IPC de Catalunya (INE). Escala logarítmica.</p>
   </section>
@@ -54,6 +57,7 @@
   <section>
     <h2 id="salTitle"></h2>
     <p id="salLede"></p>
+    <p>Dividim el sou anual pel preu mitjà d’una unça aquell mateix any. Quan l’or s’encareix més de pressa que el sou, el resultat baixa. Per saber si amb aquest sou també es pot omplir menys el cistell, cal comparar-lo amb els preus de consum.</p>
     <svg class="viz" id="salOz" role="img" aria-label="Sou brut mitjà anual a Catalunya, en unces d’or" style="max-width:697px"></svg>
     <p class="readout" id="rSalOz" aria-live="polite"></p>
     <p class="note">Sou brut anualitzat: mitjana dels quatre costos salarials mensuals trimestrals × 12, Enquesta trimestral de cost laboral (INE). Cobreix indústria, construcció i serveis, inclosa jornada parcial; exclou agricultura, personal domèstic, organismes extraterritorials i funcionaris de classes passives. Dividit pel preu mitjà anual d’una unça troy (31,1 grams) en euros.</p>
@@ -62,6 +66,7 @@
   <section>
     <h2 id="flatTitle"></h2>
     <p id="flatLede"></p>
+    <p>Cada lingot representa un quilo d’or. Mou el control per comparar, any a any, el pes en or del pis amb els grams que es podien comprar amb un sou brut anual a Catalunya. Si tots dos valors baixen, quin ho fa més de pressa?</p>
     <div class="slider"><button class="play" id="flatPlay" aria-label="Reprodueix">▶</button><span class="yr" id="flatYr"></span><input type="range" id="flatT" step="1" aria-label="Any"></div>
     <svg class="viz" id="flat" role="img" aria-label="Quilos d’or que valia un pis de 80 metres quadrats cada any" style="max-width:697px"></svg>
     <p class="readout" id="rFlat" aria-live="polite"></p>
@@ -70,13 +75,15 @@
   </section>
 
   <section>
-    <h2>Té sentit, o és que el 2000 era un mal moment per comptar?</h2>
-    <p>Que tot sembli més barat en or només vol dir que l’or s’ha encarit respecte de tot. La pregunta és per què. L’or no es pot imprimir, tot i que l’oferta creix amb l’extracció i el reciclatge. Els tipus d’interès reals baixos o negatius poden reduir-ne el cost d’oportunitat, però comprar i guardar or té costos. El BCE també assenyala la demanda dels bancs centrals i el risc geopolític entre els factors de la pujada recent. Aquests gràfics no en mesuren l’efecte separat. També importa el moment triat: mirem-ho amb una sèrie històrica dels EUA des del 1800.</p>
+    <h2>Què canvia si comencem a comptar abans del 2000?</h2>
+    <p>Fins aquí hem comparat el sou i l’habitatge amb una referència que també canvia de valor. Segons el BCE, entre els factors que han influït en la demanda recent d’or hi ha les compres dels bancs centrals i la incertesa geopolítica.</p>
+    <p>Per veure fins a quin punt pesa l’any de partida, podem ampliar la perspectiva. Als Estats Units disposem de sèries de preus més llargues. A partir d’aquí, quan parlem del poder de compra de l’or en dòlars, el mesurem amb la cistella de consum dels Estats Units.</p>
   </section>
 
   <section style="padding-top:2rem">
     <h2 id="realTitle"></h2>
     <p id="realLede"></p>
+    <p>Amb els dòlars de cada any veuràs llargs trams plans perquè durant dècades la llei fixava el valor de l’or. Si descomptes la inflació, apareixen pujades i baixades. Encara que l’unça valgués els mateixos dòlars, amb aquells diners es podien comprar més o menys coses segons l’any.</p>
     <div class="seg" role="group" aria-label="Com es compta">
       <button data-rm="real" aria-pressed="true">En dòlars de l’últim any complet</button>
       <button data-rm="nom" aria-pressed="false">En dòlars de cada any</button>
@@ -89,6 +96,7 @@
   <section>
     <h2>L’or i els diners han crescut a ritmes diferents</h2>
     <p id="monLede"></p>
+    <p>Cada línia mostra per quant s’ha multiplicat el valor inicial. Si la línia de l’or queda per sobre, l’unça s’ha encarit proporcionalment més del que ha crescut la quantitat de diners. La distància entre les línies depèn de l’any de partida i per si sola no explica per què es mou el preu de l’or.</p>
     <div class="seg" role="group" aria-label="On">
       <button data-mreg="us" aria-pressed="true">Estats Units, des del 1971</button>
       <button data-mreg="eu" aria-pressed="false">Zona euro, des del 1999</button>
@@ -100,10 +108,11 @@
   </section>
 
   <section>
-    <h2>El guany depèn, sobretot, de quan compres</h2>
+    <h2>Quins anys hauria sortit a compte comprar i vendre or?</h2>
     <p id="heatLede"></p>
+    <p>Busca l’any de compra a l’esquerra i el de venda a la part inferior. El color de la casella on es creuen indica el rendiment anual un cop descomptada la inflació. Toca-la per veure també el guany o la pèrdua acumulats durant tot el període.</p>
     <svg class="viz" id="heat" role="img" aria-label="Rendiment real anual de l’or segons l’any de compra i de venda, 1971–2025" style="max-width:640px"></svg>
-    <div class="gkey"><span><i style="background:var(--r5);border-radius:1px"></i>Guany real</span><span><i style="background:#8A8A84;border-radius:1px"></i>Pèrdua real</span><span>Color més intens: 15% l’any o més</span></div>
+    <div class="gkey"><span><i style="background:var(--r5);border-radius:1px"></i>Guany real</span><span><i style="background:#8A8A84;border-radius:1px"></i>Pèrdua real</span><span>Color més intens a partir d’un guany o una pèrdua del 15% anual</span></div>
     <p class="readout" id="rHeat" aria-live="polite"></p>
     <p class="note">Preu mitjà anual de l’or en dòlars (Banc Mundial), descomptant l’IPC dels Estats Units. Sense comissions ni costos de custòdia.</p>
   </section>
@@ -111,14 +120,15 @@
   <section>
     <h2 id="ddTitle"></h2>
     <p id="ddLede"></p>
+    <p>Quan la línia torna a zero, el preu de l’or iguala o supera el rècord anterior de poder de compra. Una pujada que es queda per sota de zero indica una recuperació parcial. Com que comparem mitjanes anuals, el gràfic no identifica el dia exacte de la recuperació.</p>
     <svg class="viz" id="dd" role="img" aria-label="Distància del preu real de l’or respecte del seu màxim anterior" style="max-width:697px"></svg>
     <p class="readout" id="rDd" aria-live="polite"></p>
   </section>
 
   <section class="closing">
-    <h2>L’or és un bon regle per veure què fan els diners. No és un regle fix</h2>
+    <h2>Què ens diu el preu d’un pis en or?</h2>
     <p id="close1"></p>
-    <p>En els períodes mostrats, els preus han crescut més que el sou mitjà i l’or s’ha encarit més que l’habitatge. Això no implica que qualsevol propietari d’actius hagi guanyat més que qualsevol assalariat: també hi intervenen el moment de compra, els costos i el finançament. Però l’or també es mou per la por, pels tipus d’interès i per les compres dels bancs centrals. Mesurat en or, el 2000 tot semblava car i avui tot sembla barat. Cap dels dos extrems no és el preu «de veritat».</p>
+    <p>Si t’interessa saber si et seria més fàcil comprar un pis amb el sou, la comparació decisiva és entre aquests dos imports. Tant si els expresses en or com en euros, el resultat és el mateix. Un pis pot costar menys unces i, alhora, exigir més anys de sou.</p>
     <div class="sources">
       <p class="note" style="margin:0">Fonts</p>
       <ul>
